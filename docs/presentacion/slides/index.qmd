@@ -855,3 +855,51 @@ MW, IC −8.67 a −3.81). Sus pesos se fijaron en 2025: las cifras de 2025 son 
 entrenar (t0-gamma, Toto 2.0, TimesFM 3.0 y TiRex-2) están en el gráfico de peso frente a rendimiento y en el
 notebook 04.
 :::
+
+## R9 · El Niño y la demanda, 2016-2026 {.respaldo}
+
+[Respaldo · figura 1 del short paper (ICEN y variación interanual por área)]{.eyebrow}
+
+![](../../../paper/quarto/figuras/nino_demanda.png){.figura .figpaper style="max-height: 470px;"}
+
+[Barras: ICEN mensual, en naranja los meses cálidos sobre 0.4. Líneas: variación interanual de la demanda media mensual del Norte, el Centro y el Sur.]{.nota}
+
+::: notes
+Solo si preguntan. En 2017 la demanda del Norte cayó 6 a 7 %, en 2023 creció 2 a 6 % y en 2026, 4 a 17 %. Las variaciones más grandes son la cuarentena de 2020 y su rebote de 2021, no El Niño.
+:::
+
+## R10 · Real contra predicho, validación 2025 {.respaldo}
+
+[Respaldo · figura del short paper (Random Forest a 1 hora)]{.eyebrow}
+
+![](../../../paper/quarto/figuras/real_predicho_2025.png){.figura .figpaper style="max-height: 470px;"}
+
+[Cada punto es un periodo de 30 minutos. Residuos centrados en cero (medias de 0.6, 0.5 y −0.0 MW). El Sur muestra periodos de demanda real baja que el modelo predice alta; lo que sugiere cortes de carga minera, sin verificar.]{.nota}
+
+::: notes
+Solo si preguntan. Los residuos del Centro son los más anchos en MW por su nivel, no por un peor ajuste.
+:::
+
+## R11 · Fundacionales frente al Random Forest, mes a mes {.respaldo}
+
+[Respaldo · figura del short paper (diferencia porcentual del MAE; por debajo de cero, mejor)]{.eyebrow}
+
+![](../../../paper/quarto/figuras/fundacionales_mensual.png){.figura .figpaper style="max-height: 470px;"}
+
+[La línea punteada separa 2025 de 2026. A 24 horas el zero-shot se dispara en los meses de feriados; el Chronos-2 ajustado y la combinación se mantienen por debajo.]{.nota}
+
+::: notes
+Solo si preguntan. A 1 hora los cuatro modelos quedan casi siempre por debajo del Random Forest. En el Sur a 24 horas el híbrido queda a menudo por encima del cero y el ajustado por debajo.
+:::
+
+## R12 · ¿Qué mueve el pronóstico? SHAP por familia, 2026 {.respaldo}
+
+[Respaldo · figura del short paper (|SHAP| medio por familia del XGBoost de la app)]{.eyebrow}
+
+![](../../../paper/quarto/figuras/shap_familias.png){.figura .figpaper style="max-height: 470px;"}
+
+[Demanda reciente y calendario explican casi todo: a 1 hora, 347 y 93 MW en el Centro, frente a menos de 7 MW del clima y de El Niño.]{.nota}
+
+::: notes
+Solo si preguntan. A 24 horas el calendario pesa más (148 MW en el Centro). El orden coincide con la importancia por permutación en la validación.
+:::

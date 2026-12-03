@@ -279,3 +279,6 @@ svg.g .b-pista { fill: $niebla; }
 // En el PDF (?print-pdf) cada diapositiva va en su .pdf-page y la sección mide lo que su contenido: se le da la altura
 // de la página para que el chip de quién habla quede abajo, como en pantalla.
 html.reveal-print .reveal .slides .pdf-page > section { height: calc(100% - 40px); }
+
+// Figuras del paper en las diapositivas de respaldo: fondo claro para que se lean sobre el tema oscuro o claro
+.figpaper { background: #fff; padding: 6px; border-radius: 8px; }
