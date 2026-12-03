@@ -9,22 +9,6 @@ author:
     email: u202216562@upc.edu.pe
     affiliations:
       - ref: upc
-  - name: Adrian Roy Chaña Sandoval
-    email: u202219278@upc.edu.pe
-    affiliations:
-      - ref: upc
-  - name: Andre Huerta Castro
-    email: u201910153@upc.edu.pe
-    affiliations:
-      - ref: upc
-  - name: Marcelo Sebastian Neyra Santa Cruz
-    email: u202217241@upc.edu.pe
-    affiliations:
-      - ref: upc
-  - name: Olenka Nicole Palma De Los Santos
-    email: u20231c033@upc.edu.pe
-    affiliations:
-      - ref: upc
   - name: Victoria Alejandra Ubaldo Gamarra
     email: pcccvuba@upc.edu.pe
     affiliations:
