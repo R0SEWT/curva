@@ -48,12 +48,14 @@ celda o tabla sale cada cifra y no aparecen en el documento compilado. Resumen: 
 generan y con qué reserva, pero conoce la demanda cuando ya ocurrió. La necesita a **una hora**, para la operación en
 tiempo real, y a **24 horas**, para el programa del día siguiente, y **por área operativa**, porque los enlaces
 entre el Norte, el Centro y el Sur tienen límite (como en el pronóstico por zonas de GEFCom2012 [@hong2014]).
-Subestimar cuesta más que sobrestimar: obliga a arrancar generación cara de urgencia o a cortar carga.
+Suponemos que subestimar cuesta más que sobrestimar: obliga a arrancar generación cara de urgencia o a cortar carga.
+Es un supuesto de diseño, no una cifra medida.
 
 **Por qué ahora.** El Niño Costero de 2026 es extraordinario: el Índice Costero El Niño (ICEN) llegó a 3.98 en
 agosto, el valor más alto desde 1997-98, y de marzo a octubre la demanda del Norte creció entre 4 y 17 % sobre 2025.
 Es la situación en la que un pronóstico entrenado con el pasado puede fallar, y no encontramos estudios revisados por
-pares que midan el efecto de El Niño sobre la demanda del SEIN.
+pares que midan el efecto de El Niño sobre la demanda del SEIN, en una búsqueda web que no fue exhaustiva: no
+descarta que existan.
 
 <!-- notebook 01 del SEIN, celdas 19 y 26; spec §1. -->
 
@@ -110,7 +112,7 @@ COES y feriados. Lo que cambió el diseño:
 En la @fig-nino, los episodios cálidos del entrenamiento (2016, 2017 y 2023) y el de 2026 no mueven la demanda en la
 misma dirección: en 2017 la del Norte cayó 6 a 7 %, en 2023 creció 2 a 6 % y en 2026, 4 a 17 %. Las variaciones más
 grandes son la cuarentena de 2020 (hasta −32 %) y su rebote de 2021 (hasta +51 %), no El Niño. Con signos distintos
-en cada episodio, el ICEN difícilmente sirve como variable.
+en cada episodio, no era esperable que el ICEN ayudara como variable; la @sec-prueba lo pone a prueba.
 
 <!-- −32 % (Centro, 2020) y +51 % (Sur, 2021): la misma serie de la figura, recalculada de la capa silver con la
 fórmula del notebook 01; el short paper redondeaba a −30 y +40 %. -->
@@ -250,8 +252,8 @@ fijo_M0, el Random Forest elegido; su MAE da 19.67, 54.62 y 24.06 MW). -->
 
 La @fig-real-predicho es el equivalente de la matriz de confusión en una regresión. Los puntos se alinean sobre la
 diagonal y los residuos quedan centrados en cero (medias de 0.6, 0.5 y −0.0 MW): no hay sesgo hacia subestimar. El
-Sur muestra periodos con demanda real baja (500 a 1,000 MW) que el modelo predice alta: cortes de carga minera que la
-demanda reciente no anticipa. Los residuos del Centro son los más anchos en MW (desviación de 78.4) por su nivel, no
+Sur muestra periodos con demanda real baja (500 a 1,000 MW) que el modelo predice alta: lo que sugiere cortes de
+carga minera que la demanda reciente no anticipa (no verificado con datos de las mineras). Los residuos del Centro son los más anchos en MW (desviación de 78.4) por su nivel, no
 por un peor ajuste: es el área con mayor mejora frente a la referencia (55.5 %).
 
 ## La prueba de 2026: El Niño extraordinario {#sec-prueba}
@@ -289,9 +291,9 @@ con temperatura nunca vista no son peores a 1 hora, y en las horas de mayor dema
 IC 0.44 a 1.30): son temperaturas fuera del rango de entrenamiento, con las que los árboles no extrapolan, sumadas a
 un pronóstico de temperatura simulado con error. Reentrenar cada semana baja el error a 1 hora en las tres áreas
 (−0.14, −0.43 y −0.09 MW), alrededor del 1 %; a 24 horas, sin exógenas, no se distingue de no hacerlo, y reentrenar
-solo con la alerta de ENFEN (4 veces) es peor. **Hipótesis:** 1, 2 y 5 se cumplen (en la 1, la mejora del Norte
-*subió*, de 49 a 51.7 %); la 3 no (el clima sí ayuda algo en el Centro a 1 hora) y la 4 tampoco, en sentido
-contrario.
+solo con la alerta de ENFEN (4 veces) es peor. **Hipótesis:** se cumplen la 1a (el modelo gana a 1 hora en las tres áreas), la 1c, la 2 y la 5. No se cumplen la
+1b (la mejora del Norte *subió*, de 49 a 51.7 %, en vez de bajar), la 3 (el clima sí ayuda algo en el Centro a
+1 hora) y la 4, en sentido contrario.
 
 <!-- prueba_2026/ablacion.csv, efectos_adaptacion.csv, adaptacion.csv e hipotesis.csv (notebook 03, celdas 11 y
 14). -->
@@ -303,7 +305,7 @@ contrario.
 En los seis paneles de la @fig-mensual las curvas del modelo quedan por debajo de la referencia todo el año, y el
 método no se degrada a medida que El Niño se intensifica: la mejora del Norte a 1 hora pasa de 42.9 % en enero a
 61.6 % en septiembre. Las tres políticas casi se superponen: reentrenar y agregar exógenas cambian poco. El único
-cruce es el Sur a 24 horas en octubre, donde la demanda minera sube de golpe.
+cruce es el Sur a 24 horas en octubre, donde la demanda sube de golpe (probablemente por la carga minera, sin verificar).
 
 ## Extensión: modelos fundacionales y la combinación final {#sec-fundacionales}
 
@@ -361,14 +363,17 @@ del 80 % cubre menos de lo que promete (66.7 %). Son pocos días: es **seguimien
 Noviembre es el pico de El Niño, no su inicio: el evento empezó en marzo y es extraordinario desde agosto
 [@enfen2026comunicado; @enfen2026informe]; Lima lleva unos +4.6 °C sobre lo normal desde octubre y desde el 20 de
 octubre su media diaria pasó los 23-24 °C, el umbral desde el que la demanda del Centro sube alrededor de 1.9 % por
-°C. Un diagnóstico sobre 2025, 2026 y el tramo en vivo muestra que el calor explica poco del sesgo diario (1 a 8 % de
-lo que varía) y que lo que hay es una deriva lenta de estación; que en el 10 % de días más cálidos de 2026 el pico
-del Centro ya quedaba 38 MW corto (IC por semanas −72 a −6); y que ninguna de 88 correcciones con los errores
-recientes baja el MAE de 2025 ni de 2026. Dos variantes corren en vivo en paralelo, sin cambiar lo que muestra la
-app: un rango adaptativo conforme, que lleva la cobertura a 24 horas de 74-76 % a 79-81 % en 2025 y 2026, y una
-corrección con la temperatura **pronosticada** (GFS, umbral de 23 °C en Lima), que acorta el error del pico del
-Centro en el 10 % de días más cálidos de 106 a 74 MW en 2025 (IC por semanas −43 a −19) y de 105 a 90 en 2026, sin
-cambiar el MAE de forma significativa.
+°C.
+
+Un diagnóstico sobre 2025, 2026 y el tramo en vivo muestra tres cosas. Primero, el calor explica poco del sesgo
+diario (1 a 8 % de lo que varía); lo que hay es una deriva lenta de estación. Segundo, en el 10 % de días más
+cálidos de 2026 el pico del Centro ya quedaba 38 MW corto (IC por semanas −72 a −6). Tercero, ninguna de 88
+correcciones con los errores recientes baja el MAE de 2025 ni de 2026.
+
+Dos variantes corren en vivo en paralelo, sin cambiar lo que muestra la app. Un rango adaptativo conforme lleva la
+cobertura a 24 horas de 74-76 % a 79-81 % en 2025 y 2026. Una corrección con la temperatura **pronosticada** (GFS,
+umbral de 23 °C en Lima) acorta el error del pico del Centro en el 10 % de días más cálidos de 106 a 74 MW en 2025
+(IC por semanas −43 a −19) y de 105 a 90 en 2026, sin cambiar el MAE de forma significativa.
 
 <!-- data/reportes/sein/en_vivo/resumen.parquet (nivel "acumulado"), leído el 19-nov con datos del COES hasta el
 17; ENFEN, Comunicado N.° 20-2026 e Informe Técnico N.° 20; diagnóstico: experimentos/sesgo/ (PR #53); rango
@@ -419,8 +424,9 @@ El detalle de cada una está en el informe técnico [@informe].
 
 **Conclusiones.** (1) Durante El Niño extraordinario de 2026, un modelo en razón entrenado hasta 2025 y sin tocar le
 gana a la mejor referencia ingenua en las tres áreas y los dos horizontes (51.7, 57.9 y 29.1 % a 1 hora; 34.5, 42.2 y
-11.9 % a 24 horas), más que en un año normal, y no se degrada a medida que El Niño se intensifica. Lo que sostiene el
-pronóstico frente a esas referencias se obtiene con la razón respecto a la media de 24 horas. En esta evaluación,
+11.9 % a 24 horas), más que en un año normal, y no se degrada a medida que El Niño se intensifica. Todos los
+modelos pronostican la razón respecto a la media de 24 horas; en Tetuán y Ceuta esa razón le ganó al objetivo en
+nivel. En esta evaluación,
 las exógenas y el reentrenamiento cambian el error alrededor de 1 %, y el clima simulado empeora el pronóstico a
 24 horas en el Norte y Centro. La prueba frente al programa del operador queda pendiente. (2) Combinar
 Chronos-2 ajustado con el híbrido baja el error del Centro en 2025 de 54.6 a
