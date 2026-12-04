@@ -16,12 +16,13 @@ abstract: |
   demanda sale de lo que el modelo vio: en 2026, El Niño Costero extraordinario llevó la del Norte hasta 17 % sobre
   2025. Siguiendo CRISP-DM, pronosticamos la **razón** entre la demanda futura y la media de las últimas 24 horas,
   solo con variables conocidas al predecir, contra la **mejor de tres referencias ingenuas** y con intervalos por
-  **bootstrap de días**. En el reanálisis de Tetuán, promediar los deltas diario y semanal supera al modelo en dos
-  de tres zonas. En Ceuta, el delta semanal supera al modelo sin verano en los cinco veranos (2.06 frente a 2.33 %
-  de MAPE). En el SEIN, un Random Forest elegido con 2025 redujo el error de 2026 frente a las referencias
+  **bootstrap de días**. La metodología viene de dos casos previos, Tetuán y Ceuta, donde referencias más fuertes
+  superan al modelo: los deltas, que suman a la demanda actual el cambio de ayer o de la semana pasada a la misma
+  hora. En Tetuán, el promedio de ambos deltas le gana en dos de tres zonas; en Ceuta, el delta semanal le gana al
+  modelo sin verano en los cinco veranos (2.06 frente a 2.33 % de MAPE). En el SEIN, un Random Forest elegido con 2025 redujo el error de 2026 frente a las referencias
   históricas en 51.7, 57.9 y 29.1 % a 1 hora (Norte, Centro y Sur) y en 34.5, 42.2 y 11.9 % a 24 horas.
-  Clima simulado, El Niño y reentrenar cambian el error alrededor de 1 %, y con temperaturas nunca vistas el clima simulado
-  empeora el pronóstico a 24 horas. Como extensión, una combinación de Chronos-2 ajustado y un XGBoost híbrido baja
+  Reentrenar cada semana cambia el error menos de 1 % a 1 hora; el clima simulado y El Niño, hasta 1.7 % a 24 horas,
+  donde con temperaturas nunca vistas el clima simulado empeora el pronóstico. Como extensión, una combinación de Chronos-2 ajustado y un XGBoost híbrido baja
   el error del Centro en 2025 de 54.6 a 48.2 MW a 1 hora y de 86.1 a 75.2 a 24 horas. La app Curva publica el
   pronóstico junto con cuánto acertó.
 ---
@@ -42,15 +43,14 @@ Es un supuesto de diseño, no una cifra medida.
 
 **Por qué ahora.** El Niño Costero de 2026 es extraordinario: el Índice Costero El Niño (ICEN) llegó a 3.98 en
 agosto, el valor más alto desde 1997-98, y de marzo a octubre la demanda del Norte creció entre 4 y 17 % sobre 2025.
-Es la situación en la que un pronóstico entrenado con el pasado puede fallar, y no encontramos estudios revisados por
-pares que midan el efecto de El Niño sobre la demanda del SEIN, en una búsqueda web que no fue exhaustiva: no
-descarta que existan.
+Es la situación en la que un pronóstico entrenado con el pasado puede fallar. En una búsqueda web no exhaustiva no
+encontramos estudios revisados por pares que midan el efecto de El Niño sobre la demanda del SEIN; pueden existir.
 
 <!-- notebook 01 del SEIN, celdas 19 y 26; spec §1. -->
 
 **Antecedentes y objetivo.** La metodología se diseñó con el consumo de Tetuán (Marruecos; un año cada 10 minutos)
-[@salam2018; @wei2023] y se aplicó a Ceuta [@ree_ceuta]. Se conserva la regla histórica de las tres referencias
-y se añade un reanálisis con referencias estacionales más fuertes (@sec-reanalisis). Aquí buscamos una metodología
+[@salam2018; @wei2023] y se aplicó a Ceuta [@ree_ceuta]. Se conserva la regla de comparar contra la mejor de tres
+referencias ingenuas (lo mismo que ahora, que ayer o que la semana pasada) y se añade un reanálisis con referencias estacionales más fuertes (@sec-reanalisis). Aquí buscamos una metodología
 que se sostenga cuando la demanda sale de lo
 visto y medimos qué ayuda más durante un evento extraordinario: sumar información exógena (clima, El Niño, fallas) o
 reentrenar más seguido. La contribución no es una arquitectura nueva sino un protocolo de evaluación orientado a la
@@ -77,7 +77,7 @@ el histórico, el dato observado hace de pronóstico recibido, degradado con un 
 ## Comprensión de los datos {#sec-datos}
 
 La demanda sale de la hoja `DEMANDA_AREAS` del anexo diario del IEOD del COES [@coes_ieod]: 189,504 periodos de
-30 minutos del 1 de enero de 2016 al 23 de octubre de 2026, en MW, para el SEIN y sus tres áreas. Exógenas:
+30 minutos del 1 de enero de 2016 al 22 de octubre de 2026 (el último periodo cierra a las 00:00 del 23), en MW, para el SEIN y sus tres áreas. Exógenas:
 temperatura horaria de ERA5 por área [@openmeteo], ICEN [@igp_icen], Niño 1+2 semanal [@noaa_nino12], eventos del
 COES y feriados. Lo que cambió el diseño:
 
@@ -91,7 +91,7 @@ COES y feriados. Lo que cambió el diseño:
 - **El Sur es distinto:** el domingo casi no baja (−0.6 %, frente a −7.5 y −9 % en el Norte y el Centro) y la
   temperatura no explica su demanda (r = −0.07; 0.34 en el Centro): es carga minera e industrial.
 - **Las fallas del COES tienen tendencia:** de 0.47 eventos en curso por periodo en 2016 a 1.67 en 2025, con alguno
-  en curso el 91 % del tiempo; la variable mide cómo se registran los eventos, no si la red falla.
+  en curso en el 91 % de los periodos de 2025; la variable mide cómo se registran los eventos, no si la red falla.
 - **El Niño no es una sola señal** (@fig-nino).
 
 <!-- figuras/generar.py, nino_demanda: capas silver de demanda e ICEN, igual que el notebook 01 (celda 19). -->
@@ -99,7 +99,8 @@ COES y feriados. Lo que cambió el diseño:
 ![El Niño Costero (ICEN, arriba; en naranja, los meses cálidos sobre 0.4) y la variación interanual de la demanda media mensual de cada área (abajo), 2016-2026.](figuras/nino_demanda){#fig-nino fig-alt="Barras del ICEN mensual y líneas de la variación interanual de la demanda del Norte, el Centro y el Sur, de 2016 a 2026."}
 
 En la @fig-nino, los episodios cálidos del entrenamiento (2016, 2017 y 2023) y el de 2026 no mueven la demanda en la
-misma dirección: en 2017 la del Norte cayó 6 a 7 %, en 2023 creció 2 a 6 % y en 2026, 4 a 17 %. Las variaciones más
+misma dirección: en 2017 la del Norte cayó 6 a 7 % (marzo-abril), en 2023 creció 2 a 6 % (marzo-julio) y en 2026,
+4 a 17 % (marzo-octubre). Las variaciones más
 grandes son la cuarentena de 2020 (hasta −32 %) y su rebote de 2021 (hasta +51 %), no El Niño. Con signos distintos
 en cada episodio, no era esperable que el ICEN ayudara como variable; la @sec-prueba lo pone a prueba.
 
@@ -147,16 +148,17 @@ objetivo en razón, y un XGBoost **global** que aprende de las tres áreas apila
 **Hiperparámetros** por validación cruzada temporal (5 pliegues con hueco de H) solo sobre el entrenamiento
 [@bergmeir2018], minimizando el MAE en MW; se buscaron en el Centro a 1 hora con M0 y se reutilizaron en el resto.
 **Regla de elección, escrita antes de ver las cifras:** la mayor mejora media del MAE frente a la mejor referencia, en
-la validación. **Reentrenamiento:** modelo fijo (A, B) o reentrenado cada semana con ventana creciente (C, D), sin
-(M0) y con exógenas (M3; M2 sin fallas), y reentrenar solo cuando cambia la categoría del ICEN (la «alerta de
-ENFEN») [@enfen2024]. **Importancia de variables** por permutación en la validación y con SHAP sobre el XGBoost de la
+la validación. **Reentrenamiento:** M0 a M3 son los grupos acumulados de la @tbl-variables (M1 suma el clima a M0;
+M2, El Niño; M3, las fallas). Se comparan cuatro políticas: A, fijo sin exógenas (M0); B, fijo con exógenas (M3);
+C y D, las mismas reentrenadas cada semana con ventana creciente; además, una variante sin fallas (M2) y reentrenar
+solo cuando cambia la categoría del ICEN (la «alerta de ENFEN») [@enfen2024]. **Importancia de variables** por permutación en la validación y con SHAP sobre el XGBoost de la
 app.
 
 <!-- notebook 02 del SEIN, celdas 9, 13, 15, 19, 22 y 33; reportes/sein/modelado/busqueda.csv. -->
 
 **Extensión posterior a la prueba.** Se compararon ocho modelos fundacionales de Hugging Face en zero-shot
 [@ansari2025; @das2024; @simons297m; @timestral209m; @t0gamma; @toto2; @tirex2] (en carga eléctrica, Chronos-2 fue el
-mejor de un benchmark reciente [@kaljevic2026]), cuatro ajustes finos de Chronos-2 con datos hasta 2024, un
+mejor de un benchmark reciente [@kaljevic2026]), cinco ajustes finos de Chronos-2 con datos hasta 2024, un
 **híbrido** (el XGBoost global recibe el pronóstico zero-shot) y una **combinación lineal** del mejor ajuste fino y el
 híbrido, con un peso por horizonte y área. Todo se eligió con 2025; como 2026 ya se había usado, esta extensión **no
 es una prueba ciega**.
@@ -169,8 +171,8 @@ MAE, RMSE, MAPE y R², siempre en MW sobre la predicción reconstruida, frente a
 cada área, horizonte y tramo. **Origen móvil mensual** de 2023 a 2025 [@tashman2000]. **Intervalos:** toda
 diferencia de MAE lleva un intervalo del 95 % por bootstrap de días enteros (2,000 réplicas), pareado sobre los mismos
 periodos [@hewamalage2023]. **Regímenes:** horas de mayor demanda, feriados, categoría del ICEN y días con
-temperatura nunca vista. Las hipótesis de 2026 se escribieron al cerrar 2025, antes de evaluar ningún modelo en 2026,
-y la prueba se corrió una sola vez.
+temperatura nunca vista. Las hipótesis de 2026 se escribieron al cerrar 2025, después de explorar la demanda de 2026 en el
+análisis exploratorio pero antes de evaluar ningún modelo en 2026, y la prueba se corrió una sola vez.
 
 ## Implementación {#sec-implementacion}
 
@@ -180,8 +182,9 @@ pantallas: «Ahora» (la demanda del momento o de cualquier hora del historial, 
 pronóstico con su rango frente a «lo que dijimos ayer»), «Confianza» (el error mes a mes y día a día de 2026, la
 cobertura del rango y el seguimiento en vivo) y «Detalle» (el modelo y escenarios «¿y si hace más calor?»). Ofrece el
 XGBoost base (el único con escenarios, porque usa el clima), el híbrido y el combinado de la @sec-fundacionales, que
-abre por defecto. La rúbrica nombra Streamlit; el grupo asumió el riesgo de una app propia que ejecuta el modelo. Su
-diseño se midió antes y después de cada cambio con instrumentos sintéticos: tareas con Playwright, el Keystroke-Level
+abre por defecto.
+
+**Evaluación del diseño.** El diseño de Curva se midió antes y después de cada cambio con instrumentos sintéticos: tareas con Playwright, el Keystroke-Level
 Model [@card1980], axe-core, un lector de atención entrenado con UEyes [@jiang2023] y un playtest al estilo RITE
 [@medlock2002] con personas sintéticas, que tienden a ser complacientes [@agnew2024]. **Nada se probó aún con
 personas.**
@@ -229,7 +232,8 @@ empatan (0.3 puntos, que decide el Sur) y Ridge, lineal, queda 16.8 puntos atrá
 móvil le gana a la mejor referencia del mes en los **108 meses-área** de 2023 a 2025, y en las horas de mayor demanda
 la mejora se sostiene (55, 33 y 35 %). Las exógenas casi no aportan: a 1 hora ninguna variante se aleja de M0 más de
 0.32 MW, y a 24 horas el clima mejora el Centro 0.61 MW. En la importancia por permutación, demanda y calendario
-suman 248.0 MW en el Centro frente a 1.10 del clima. Reentrenar cada semana baja el error como mucho 0.56 MW.
+suman 248.0 MW en el Centro frente a 1.10 del clima. Reentrenar cada semana baja el error como mucho 0.56 MW a
+1 hora y 0.59 MW a 24 horas.
 
 <!-- comparacion_validacion_24h.csv; origen_movil.csv; regimenes.csv; ablacion.csv; importancias_por_grupo.csv
 (versión del PR #30); adaptacion.csv; notebook 02, celdas 17 a 33. -->
@@ -239,16 +243,15 @@ fijo_M0, el Random Forest elegido; su MAE da 19.67, 54.62 y 24.06 MW). -->
 
 ![Real contra predicho (arriba; la diagonal es el acierto) y residuos (abajo) del Random Forest en la validación de 2025, a 1 hora. Cada punto es un periodo de 30 minutos.](figuras/real_predicho_2025){#fig-real-predicho fig-alt="Dispersión de real contra predicho por área en 2025 con la diagonal de acierto, y debajo los histogramas de residuos con su media y desviación."}
 
-La @fig-real-predicho es el equivalente de la matriz de confusión en una regresión. Los puntos se alinean sobre la
-diagonal y los residuos quedan centrados en cero (medias de 0.6, 0.5 y −0.0 MW): no hay sesgo hacia subestimar. El
+En la @fig-real-predicho, los puntos se alinean sobre la diagonal y los residuos quedan centrados en cero (medias de 0.6, 0.5 y −0.0 MW): no hay sesgo hacia subestimar. El
 Sur muestra periodos con demanda real baja (500 a 1,000 MW) que el modelo predice alta: lo que sugiere cortes de
 carga minera que la demanda reciente no anticipa (no verificado con datos de las mineras). Los residuos del Centro son los más anchos en MW (desviación de 78.4) por su nivel, no
 por un peor ajuste: es el área con mayor mejora frente a la referencia (55.5 %).
 
 ## La prueba de 2026: El Niño extraordinario {#sec-prueba}
 
-**Hipótesis escritas al cerrar 2025:** (1) el modelo fijo gana a 1 hora en las tres áreas, con una mejora en el Norte
-menor que en 2025 pero sobre 25 %, y a 24 horas en el Centro y el Norte; (2) reentrenar ayuda más que en 2025; (3) a
+**Hipótesis escritas al cerrar 2025:** (1a) el modelo fijo gana a 1 hora en las tres áreas, (1b) con una mejora en
+el Norte menor que en 2025 pero sobre 25 %, (1c) y a 24 horas en el Centro y el Norte; (2) reentrenar ayuda más que en 2025; (3) a
 1 hora, M3 − M0 no se distingue de cero; (4) a 24 horas el clima sigue ayudando en el Centro; (5) El Niño no mejora en
 ningún caso.
 
@@ -270,17 +273,18 @@ ningún caso.
 El método se sostiene fuera de lo visto (@tbl-prueba): gana en las tres áreas y los dos horizontes, con intervalos
 lejos del cero, y la mejora es **mayor que en 2025 en cinco de los seis casos** (salvo el Sur a 24 horas). Los días
 con temperatura nunca vista no son peores a 1 hora, y en las horas de mayor demanda la mejora es de 53.0, 34.6 y
-30.3 %, con subestimación por encima del percentil 90 de la referencia en 0.09, 0.99 y 0.95 % de esas horas.
+30.3 %, y el modelo subestima más que el percentil 90 de la subestimación de la referencia en solo 0.09, 0.99 y
+0.95 % de esas horas.
 
 <!-- prueba_2026/regimenes.csv (notebook 03, celda 18). -->
 
 **Exógenas y reentrenamiento** (diferencias de MAE con su IC 95 %; la tabla completa está en el informe técnico
 [@informe]). A 1 hora, el clima ayuda algo solo en el Centro (−0.46 MW, IC −0.71 a −0.20, sobre 54). A 24 horas
-**empeora** el Norte (+0.42, IC 0.16 a 0.68) y el Centro (+1.35, IC 0.10 a 2.97), y El Niño empeora el Sur (+0.85,
-IC 0.44 a 1.30): son temperaturas fuera del rango de entrenamiento, con las que los árboles no extrapolan, sumadas a
+**empeora** el Norte (+0.42, IC 0.16 a 0.68) y el Centro (+1.35, IC 0.10 a 2.97), y El Niño empeora el Sur (+0.83,
+IC 0.46 a 1.23): son temperaturas fuera del rango de entrenamiento, con las que los árboles no extrapolan, sumadas a
 un pronóstico de temperatura simulado con error. Reentrenar cada semana baja el error a 1 hora en las tres áreas
-(−0.14, −0.43 y −0.09 MW), alrededor del 1 %; a 24 horas, sin exógenas, no se distingue de no hacerlo, y reentrenar
-solo con la alerta de ENFEN (4 veces) es peor. **Hipótesis:** se cumplen la 1a (el modelo gana a 1 hora en las tres áreas), la 1c, la 2 y la 5. No se cumplen la
+(−0.14, −0.43 y −0.09 MW), entre 0.4 y 0.8 %; a 24 horas, sin exógenas, no se distingue de no hacerlo, y reentrenar
+solo con la alerta de ENFEN (4 veces) es peor a 1 hora en el Centro y el Sur, sin diferencia distinguible en el resto. **Hipótesis:** se cumplen la 1a (el modelo gana a 1 hora en las tres áreas), la 1c, la 2 y la 5. No se cumplen la
 1b (la mejora del Norte *subió*, de 49 a 51.7 %, en vez de bajar), la 3 (el clima sí ayuda algo en el Centro a
 1 hora) y la 4, en sentido contrario.
 
@@ -316,7 +320,8 @@ no en el Centro ni el Norte. La temperatura como covariable no ayuda a Chronos-2
 1e-6, es el mejor modelo individual y le gana al Random Forest en todos los casos salvo el Norte a 24 horas en 2026
 (−0.77 MW, IC −1.65 a 0.12). La combinación le gana al Random Forest en los doce casos, con intervalos que excluyen el
 cero (Centro a 24 horas en 2026: −6.23 MW, IC −8.67 a −3.81), y sube la mejora media frente a la mejor referencia de
-35.2 a 40.7 % en 2025 y de 37.9 a 42.3 % en 2026. **Sus pesos se fijaron en 2025**: sus cifras de 2025 son optimistas
+35.2 a 40.7 % en 2025 y de 37.9 a 42.3 % en 2026 (promedio de las tres áreas y los dos horizontes; el 43.2 % de la
+@tbl-validacion es solo a 1 hora). **Sus pesos se fijaron en 2025**: sus cifras de 2025 son optimistas
 y las de 2026 quedan fuera del entrenamiento, pero sobre un año ya inspeccionado. Su ventaja es parecida en los meses
 neutros y en los de El Niño fuerte: es mejor en general, no más adaptable. La app muestra su rango del 90 %, calibrado
 con los errores de 2025, que en 2026 cubrió entre 89.6 y 91.8 % a 24 horas.
@@ -337,7 +342,7 @@ por encima del cero y el ajustado por debajo, lo que justifica el peso de 0.95 d
 operadores con auditoría externa está entre 1.5 y 3 %: la CNMC liga parte de la retribución de Red Eléctrica a un
 WAPE que fue de 1.600 % en 2024 y 1.694 % en 2025 [@cnmc2025; @cnmc2026], y NESO y PJM publican el suyo [@neso;
 @pjm2026]. El combinado, en la prueba de 2026 a 24 horas, da un WAPE de 1.64 % en el Centro, 2.44 % en el Norte y
-2.46 % en el Sur. Ninguno de esos operadores pone el error y la cobertura del rango junto al pronóstico, como
+2.46 % en el Sur (sobre 13,824 medias horas). Hasta donde revisamos, ninguno de esos operadores pone el error y la cobertura del rango junto al pronóstico, como
 «Confianza».
 
 <!-- CNMC, resoluciones RAP/DE/012/25 y RAP/DE/016/26; NESO, archivo abierto de desempeño; PJM, Operating Committee
@@ -351,13 +356,14 @@ frente a 26.5 en el Norte y 60.7 frente a 67.2 en el Sur), pero el Centro subest
 del 80 % cubre menos de lo que promete (66.7 %). Son pocos días: es **seguimiento en curso, no un resultado**.
 Noviembre es el pico de El Niño, no su inicio: el evento empezó en marzo y es extraordinario desde agosto
 [@enfen2026comunicado; @enfen2026informe]; Lima lleva unos +4.6 °C sobre lo normal desde octubre y desde el 20 de
-octubre su media diaria pasó los 23-24 °C, el umbral desde el que la demanda del Centro sube alrededor de 1.9 % por
-°C.
+octubre su media diaria pasó los 23-24 °C, el umbral desde el que, en nuestros datos, la demanda del Centro sube
+alrededor de 1.9 % por °C.
 
-Un diagnóstico sobre 2025, 2026 y el tramo en vivo muestra tres cosas. Primero, el calor explica poco del sesgo
-diario (1 a 8 % de lo que varía); lo que hay es una deriva lenta de estación. Segundo, en el 10 % de días más
-cálidos de 2026 el pico del Centro ya quedaba 38 MW corto (IC por semanas −72 a −6). Tercero, ninguna de 88
-correcciones con los errores recientes baja el MAE de 2025 ni de 2026.
+Un diagnóstico sobre 2025, 2026 y el tramo en vivo muestra tres cosas. Primero, en 2025 y 2026 el calor
+explica poco del sesgo diario (0.2 a 7.7 % de lo que varía); en el tramo en vivo, con solo 22 días, explica 21 a
+36 %. Segundo, en el 10 % de días más cálidos de 2026 el pico del Centro a 24 horas ya quedaba 83 MW corto, 38 MW
+más que en el resto de días (IC por semanas −72 a −6). Tercero, en promedio ninguna de 88 correcciones con los
+errores recientes baja el MAE de 2025 ni de 2026, aunque algunas lo bajan en áreas y horizontes sueltos.
 
 Dos variantes corren en vivo en paralelo, sin cambiar lo que muestra la app. Un rango adaptativo conforme lleva la
 cobertura a 24 horas de 74-76 % a 79-81 % en 2025 y 2026. Una corrección con la temperatura **pronosticada** (GFS,
@@ -398,9 +404,10 @@ shap_por_familia.csv); entregables/Entregable8_MDS_Grupo03.ipynb. -->
    intervalos sin corrección; lo robusto es su tamaño, no cada signo.
 3. **El clima se simuló:** ERA5 hace de observado y el error de temperatura simulado (1.5 °C) carece de sesgo.
    El resultado depende de esa simulación y se contrastará con pronósticos archivados.
-   La variable de fallas no se pudo evaluar (activa el 91 % del tiempo).
+   La variable de fallas no se pudo evaluar (activa en el 91 % de los periodos de 2025).
 4. **Empate y búsqueda acotada:** Random Forest y XGBoost difieren en 0.3 puntos; los hiperparámetros se buscaron
-   solo en el Centro a 1 hora, y las hipótesis se escribieron tras explorar los datos de 2026.
+   solo en el Centro a 1 hora, y las hipótesis se escribieron tras explorar la demanda de 2026, aunque antes de evaluar ningún
+   modelo.
 5. **Datos:** la prueba llega al 17 de octubre y el IEOD sustituye al SCADA. Queda pendiente la evaluación a
    día siguiente contra una edición del Programa Diario del COES identificada y archivada al publicarse.
 6. **Fundacionales:** no es una prueba intacta, las licencias difieren (TimesFM 3.0 es no comercial) y exigen GPU;
@@ -416,8 +423,8 @@ gana a la mejor referencia ingenua en las tres áreas y los dos horizontes (51.7
 11.9 % a 24 horas), más que en un año normal, y no se degrada a medida que El Niño se intensifica. Todos los
 modelos pronostican la razón respecto a la media de 24 horas; en Tetuán y Ceuta esa razón le ganó al objetivo en
 nivel. En esta evaluación,
-las exógenas y el reentrenamiento cambian el error alrededor de 1 %, y el clima simulado empeora el pronóstico a
-24 horas en el Norte y Centro. La prueba frente al programa del operador queda pendiente. (2) Combinar
+reentrenar cambia el error menos de 1 % a 1 hora, las exógenas hasta 1.7 % a 24 horas, y el clima simulado empeora
+el pronóstico a 24 horas en el Norte y el Centro. La prueba frente al programa del operador queda pendiente. (2) Combinar
 Chronos-2 ajustado con el híbrido baja el error del Centro en 2025 de 54.6 a
 48.2 MW a 1 hora y de 86.1 a 75.2 a 24 horas, y el del Sur a 24 horas, el punto débil, de 56.7 a 51.8; se propone
 como siguiente versión, con la cautela de que se eligió con un solo año y exige GPU. (3) Curva ejecuta los modelos y
@@ -428,11 +435,11 @@ día a día.
 **Lecciones aprendidas.** (1) *CRISP-DM es un ciclo.* El Entregable 7 del grupo evaluaba dos modelos en nivel contra
 la persistencia: le ganaban a la persistencia pero perdían contra «ayer a la misma hora». La corrección no fue cambiar
 de algoritmo sino volver a la preparación (tres referencias, objetivo en razón, sin calendario anual, con hueco):
-cambiar de algoritmo movió 18 kW; cambiar el objetivo, más de 1,200. (2) *La referencia define la conclusión:* contra
+en Tetuán, cambiar de algoritmo movió el error 18 kW; cambiar el objetivo y las variables, más de 1,200. (2) *La referencia define la conclusión:* contra
 la persistencia cualquier modelo parece bueno. (3) *«Sin efecto» es un resultado:* escribir las hipótesis antes y
 reportar intervalos obligó a decir que las exógenas casi no aportan. (4) *La disciplina temporal se programa y se
 prueba:* la regla de información, los huecos y los bloques viven en funciones con tests. **Trabajo futuro:** comparar
-con la Programación Diaria del COES, llevar la combinación a una prueba intacta (desde el 22 de octubre de 2026),
+con la Programación Diaria del COES, llevar la combinación a una prueba intacta (desde el 23 de octubre de 2026),
 evaluar en el verano de 2027 las dos variantes que corren en paralelo y probar el diseño con personas.
 
 <!-- entregables/Entregable6_MDS_Grupo03.ipynb, celda 93. -->
