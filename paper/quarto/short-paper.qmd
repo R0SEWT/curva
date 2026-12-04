@@ -1,39 +1,12 @@
 ---
 title: "Pronóstico de demanda eléctrica de muy corto plazo ante niveles no vistos: el SEIN durante El Niño de 2026"
-subtitle: "Trabajo final (TB1) · Metodología para Data Science (1ACC0240) · UPC · ciclo 2026-2 · Grupo 3"
+subtitle: "Trabajo final (TB1) · Metodología para Data Science (1ACC0240) · ciclo 2026-2"
 # ---------------------------------------------------------------------------------------------------------
 # AUTORES: este es el único lugar donde se completan (nombre, correo). El orden de la lista es el del paper.
 # ---------------------------------------------------------------------------------------------------------
 author:
   - name: Rody Sebastian Vilchez Marin
-    email: u202216562@upc.edu.pe
-    affiliations:
-      - ref: upc
-  - name: Adrian Roy Chaña Sandoval
-    email: u202219278@upc.edu.pe
-    affiliations:
-      - ref: upc
-  - name: Andre Huerta Castro
-    email: u201910153@upc.edu.pe
-    affiliations:
-      - ref: upc
-  - name: Marcelo Sebastian Neyra Santa Cruz
-    email: u202217241@upc.edu.pe
-    affiliations:
-      - ref: upc
-  - name: Olenka Nicole Palma De Los Santos
-    email: u20231c033@upc.edu.pe
-    affiliations:
-      - ref: upc
   - name: Victoria Alejandra Ubaldo Gamarra
-    email: pcccvuba@upc.edu.pe
-    affiliations:
-      - ref: upc
-affiliations:
-  - id: upc
-    name: Universidad Peruana de Ciencias Aplicadas
-    city: Lima
-    country: Perú
 date: 2026-11-22
 lang: es
 bibliography: referencias.bib

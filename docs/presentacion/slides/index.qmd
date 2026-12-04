@@ -1,5 +1,5 @@
 ---
-pagetitle: "Curva · Exposición final del TB1 · Grupo 3"
+pagetitle: "Curva · Exposición final del TB1"
 format:
   revealjs:
     theme: [default, custom.scss]
@@ -9,7 +9,7 @@ format:
     center: false
     slide-number: c/t
     show-slide-number: all
-    footer: "Curva · TB1 · Metodología para Data Science · UPC 2026-2 · Grupo 3"
+    footer: "Curva · TB1 · Metodología para Data Science"
     transition: fade
     background-transition: fade
     hash-type: number
@@ -39,12 +39,12 @@ De Tetuán a El Niño de 2026 en el SEIN
 :::
 
 ::: {.curso}
-Trabajo final (TB1) · Metodología para Data Science · UPC, ciclo 2026-2 · Grupo 3
+Trabajo final (TB1) · Metodología para Data Science · ciclo 2026-2
 :::
 
 ::: notes
 [0:00–0:20 · Expositor 1]
-«Buenas noches. Somos el Grupo 3.»
+«Buenas noches.»
 «Nuestro trabajo pronostica la demanda eléctrica del Perú una hora y un día antes.»
 «Y lo pone a prueba en el peor momento posible: El Niño Costero de 2026.»
 (El dibujo de la derecha es la demanda media mensual del SEIN de 2016 a 2026: la caída es la cuarentena de 2020 y la línea celeste, 2026, pasa por encima del máximo de los nueve años anteriores, la línea punteada.)
@@ -693,7 +693,7 @@ Ojo: no decir que el modelo le gana al COES ni al pronóstico oficial.
 
 :::: {.columns}
 ::: {.column width="64%"}
-[Grupo 3 · Metodología para Data Science · UPC 2026-2]{.eyebrow}
+[Metodología para Data Science · 2026-2]{.eyebrow}
 
 [Gracias]{.pregunta style="font-size: 2.4em; display: block;"}
 
