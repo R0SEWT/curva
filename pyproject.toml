@@ -3,6 +3,8 @@ name = "tetouan-power-forecast"
 version = "0.1.0"
 description = "Curva: pronóstico de la demanda eléctrica por área del SEIN (Perú) cada 30 minutos, con Tetuán y Ceuta como antecedentes"
 requires-python = ">=3.12"
+license = "MIT"
+license-files = ["LICENSE"]
 dependencies = [
     "pandas>=2.2",
     "numpy>=1.26",

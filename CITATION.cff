@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use this software or its results, please cite it as below."
+title: "Curva: short-term electricity demand forecasts by area for Peru's grid (SEIN)"
+type: software
+authors:
+  - family-names: Vilchez
+    given-names: Rody
+repository-code: "https://github.com/R0SEWT/curva"
+url: "https://curva.rosewt.dev"
+license: MIT
+date-released: "2026-12-19"
+keywords:
+  - load forecasting
+  - electricity demand
+  - Peru
+  - El Niño
+  - distribution shift
+  - prediction intervals

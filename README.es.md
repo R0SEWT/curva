@@ -215,7 +215,7 @@ Con [uv](https://docs.astral.sh/uv/) y Python 3.12:
 
 ```bash
 # 1. Clonar e instalar
-git clone https://github.com/R0SEWT/tetouan-power-forecast && cd tetouan-power-forecast
+git clone https://github.com/R0SEWT/curva && cd curva
 uv sync --extra dev --extra app
 
 # 2. Entrenar el modelo una vez (unos 4 minutos en una laptop). Necesita las capas silver del SEIN en data/
@@ -261,20 +261,20 @@ archivo, busca la API en el puerto 8000.
 **En Colab.** Cada notebook instala el paquete desde `develop` en su primera celda:
 
 ```python
-!pip install -q git+https://github.com/R0SEWT/tetouan-power-forecast@develop
+!pip install -q git+https://github.com/R0SEWT/curva@develop
 ```
 
 | Para | Notebook |
 |---|---|
-| Las capas de Tetuán | [`00_medallon`](https://colab.research.google.com/github/R0SEWT/tetouan-power-forecast/blob/develop/notebooks/00_medallon.ipynb) |
-| Las capas de Ceuta | [`00b_ceuta`](https://colab.research.google.com/github/R0SEWT/tetouan-power-forecast/blob/develop/notebooks/00b_ceuta.ipynb) |
-| La demanda por área del COES (unos 3,950 días) | [`00_medallon_coes`](https://colab.research.google.com/github/R0SEWT/tetouan-power-forecast/blob/develop/notebooks/00_medallon_coes.ipynb) |
-| Las exógenas del SEIN | [`00c_exogenas`](https://colab.research.google.com/github/R0SEWT/tetouan-power-forecast/blob/develop/notebooks/00c_exogenas.ipynb) |
-| Comprensión y preparación del SEIN | [`01_sein_datos_preparacion`](https://colab.research.google.com/github/R0SEWT/tetouan-power-forecast/blob/develop/notebooks/01_sein_datos_preparacion.ipynb) |
-| Modelado y evaluación del SEIN en 2025 (2 a 3 h) | [`02_sein_modelado_evaluacion`](https://colab.research.google.com/github/R0SEWT/tetouan-power-forecast/blob/develop/notebooks/02_sein_modelado_evaluacion.ipynb) |
-| La prueba de 2026 (unas 3 h; retoma desde la caché si se cae) | [`03_sein_prueba_2026`](https://colab.research.google.com/github/R0SEWT/tetouan-power-forecast/blob/develop/notebooks/03_sein_prueba_2026.ipynb) |
-| Modelos fundacionales y modelo híbrido (un minuto: solo evalúa pronósticos ya generados) | [`04_sein_modelos_fundacionales`](https://colab.research.google.com/github/R0SEWT/tetouan-power-forecast/blob/develop/notebooks/04_sein_modelos_fundacionales.ipynb) |
-| Explicabilidad (SHAP) del modelo de la app, privacidad y seguridad (unos minutos, sin GPU; necesita `shap` y `holidays`) | [`05_sein_explicabilidad`](https://colab.research.google.com/github/R0SEWT/tetouan-power-forecast/blob/develop/notebooks/05_sein_explicabilidad.ipynb) |
+| Las capas de Tetuán | [`00_medallon`](https://colab.research.google.com/github/R0SEWT/curva/blob/develop/notebooks/00_medallon.ipynb) |
+| Las capas de Ceuta | [`00b_ceuta`](https://colab.research.google.com/github/R0SEWT/curva/blob/develop/notebooks/00b_ceuta.ipynb) |
+| La demanda por área del COES (unos 3,950 días) | [`00_medallon_coes`](https://colab.research.google.com/github/R0SEWT/curva/blob/develop/notebooks/00_medallon_coes.ipynb) |
+| Las exógenas del SEIN | [`00c_exogenas`](https://colab.research.google.com/github/R0SEWT/curva/blob/develop/notebooks/00c_exogenas.ipynb) |
+| Comprensión y preparación del SEIN | [`01_sein_datos_preparacion`](https://colab.research.google.com/github/R0SEWT/curva/blob/develop/notebooks/01_sein_datos_preparacion.ipynb) |
+| Modelado y evaluación del SEIN en 2025 (2 a 3 h) | [`02_sein_modelado_evaluacion`](https://colab.research.google.com/github/R0SEWT/curva/blob/develop/notebooks/02_sein_modelado_evaluacion.ipynb) |
+| La prueba de 2026 (unas 3 h; retoma desde la caché si se cae) | [`03_sein_prueba_2026`](https://colab.research.google.com/github/R0SEWT/curva/blob/develop/notebooks/03_sein_prueba_2026.ipynb) |
+| Modelos fundacionales y modelo híbrido (un minuto: solo evalúa pronósticos ya generados) | [`04_sein_modelos_fundacionales`](https://colab.research.google.com/github/R0SEWT/curva/blob/develop/notebooks/04_sein_modelos_fundacionales.ipynb) |
+| Explicabilidad (SHAP) del modelo de la app, privacidad y seguridad (unos minutos, sin GPU; necesita `shap` y `holidays`) | [`05_sein_explicabilidad`](https://colab.research.google.com/github/R0SEWT/curva/blob/develop/notebooks/05_sein_explicabilidad.ipynb) |
 
 Los notebooks de Tetuán ([`01_datos_preparacion`](notebooks/01_datos_preparacion.ipynb) y
 [`02_modelado_evaluacion`](notebooks/02_modelado_evaluacion.ipynb)) se abren igual desde `notebooks/`. Todos montan
@@ -329,8 +329,7 @@ uv run python -m tetouan_power_forecast.pipeline_sein --raiz data   # los datase
 | Documento | Qué tiene |
 |---|---|
 | [`paper/`](paper/README.md) | El short paper del curso en formato IEEE (Quarto, el PDF lo compila Actions) y el informe técnico completo |
-| [`docs/presentacion/`](docs/presentacion/README.md), [`docs/demo/`](docs/demo/README.md) | El deck, el kit de la demo y sus capturas |
-| [`docs/guion-exposicion.md`](docs/guion-exposicion.md), [`docs/guion-solo.md`](docs/guion-solo.md), [`docs/guia-defensa.md`](docs/guia-defensa.md) | Los guiones de la exposición y la guía de defensa |
+| [Tag `curso-tb1-entrega`](https://github.com/R0SEWT/curva/tree/curso-tb1-entrega) | El material del curso, archivado: los entregables, el deck, el kit de la demo (con el video del recorrido), los guiones y la guía de defensa |
 
 <a id="mapa"></a>
 
@@ -346,7 +345,6 @@ uv run python -m tetouan_power_forecast.pipeline_sein --raiz data   # los datase
 | `tests/` | Pruebas de `src/`, de los experimentos, del despliegue y del contrato de la app, con pytest. |
 | `docs/` | La documentación: ver el [mapa de la documentación](#documentacion). |
 | `paper/` | El short paper (Quarto) y el informe técnico. |
-| `entregables/` | Los notebooks y el PDF tal como se entregaron en el curso; no se mantienen. |
 | `.github/` | CI (ruff + pytest en cada push a `main` o `develop` y en cada PR), el PDF del paper, la imagen de la app, plantilla de PR y Dependabot. |
 | `data/` | Copia local de las capas (las compartidas están en el Drive). No se versiona. |
 
@@ -393,6 +391,12 @@ uv run python -m tetouan_power_forecast.pipeline_sein --raiz data   # los datase
 
 > Salam, A., & El Hibaoui, A. (2018). *Power Consumption of Tetouan City* [Dataset]. UCI Machine
 > Learning Repository. https://doi.org/10.24432/C5B034
+
+## Licencia
+
+El código, bajo la [licencia MIT](LICENSE); la documentación y las figuras, bajo CC BY 4.0
+([`LICENSE-docs.md`](LICENSE-docs.md)). Los derechos del paper son de sus autores, y los datos de terceros
+conservan los términos de su fuente (ver [Datos](#datos)). Para citar Curva: [`CITATION.cff`](CITATION.cff).
 
 <a id="contexto"></a>
 

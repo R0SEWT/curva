@@ -2,7 +2,7 @@
 
 Se corre desde un clon del repo, en el kernel del notebook 00_medallon_coes, cuando termina la descarga:
 
-    !git clone -q -b develop https://github.com/R0SEWT/tetouan-power-forecast /content/tpf
+    !git clone -q -b develop https://github.com/R0SEWT/curva /content/tpf
     %run /content/tpf/experimentos/sein/noche.py
 
 Reinstala el paquete de la rama (el kernel tenía otra versión), baja las exógenas, arma el silver de áreas si
@@ -20,7 +20,7 @@ RAMA = "develop"
 DATOS = "/content/datos"
 
 subprocess.run([sys.executable, "-m", "pip", "install", "-q", "--force-reinstall", "--no-deps",
-                f"git+https://github.com/R0SEWT/tetouan-power-forecast@{RAMA}"], check=True)
+                f"git+https://github.com/R0SEWT/curva@{RAMA}"], check=True)
 for nombre in [m for m in sys.modules if m.startswith(("tetouan_power_forecast", "experimentos"))]:
     del sys.modules[nombre]  # que los import de abajo lean la versión recién instalada
 os.environ["TETOUAN_DATA"] = DATOS
