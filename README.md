@@ -101,15 +101,27 @@ en [`docs/auditoria/metodo.md`](docs/auditoria/metodo.md).
 
 | Documento | Qué tiene |
 |---|---|
+| **Producto y app** | |
 | [`docs/producto-final.md`](docs/producto-final.md) | El producto: visión, usuarios, ideas priorizadas y riesgos |
 | [`docs/app-hcd.md`](docs/app-hcd.md) | La app con diseño centrado en las personas: iteraciones, mediciones antes y después, decisiones |
 | [`docs/auditoria/`](docs/auditoria/metodo.md) | La auditoría de atención: [método](docs/auditoria/metodo.md), [línea base](docs/auditoria/linea-base.md), [plan de PR con sus umbrales](docs/auditoria/plan.md) y la [ronda de juego](docs/auditoria/plan-juego.md) |
-| [`docs/estado-del-arte.md`](docs/estado-del-arte.md) | Los trabajos sobre el dataset de Tetuán y dónde se ubica el proyecto |
-| [`docs/auditoria-notebooks.md`](docs/auditoria-notebooks.md) | La auditoría de los notebooks entregables: comentarios por gráfico, código muerto, transformaciones justificadas y pipeline |
-| [`docs/historico.md`](docs/historico.md) | Cómo sortear un solo año de histórico, con la validación externa en Ceuta |
-| [`docs/negocio.md`](docs/negocio.md), [`docs/investigacion.md`](docs/investigacion.md), [`docs/datos.md`](docs/datos.md) | Negocio, investigación previa y datos de Tetuán |
-| [`docs/peru/`](docs/peru/tablas.md) | Las tablas de referencia del SEIN y sus fuentes |
 | [`app/medicion/`](app/medicion/) | El arnés de medición de la app (tareas, KLM, axe, peso, atención) |
+| [`despliegue/README.md`](despliegue/README.md) | Cómo se publica: Hugging Face Spaces, Azure Container Apps y Netlify |
+| **Investigación** | |
+| [`docs/specs/`](docs/specs/proyecto-sein.md) | Las specs originales: el [proyecto del SEIN](docs/specs/proyecto-sein.md), la [app](docs/specs/app.md) y la [estructura del paper](docs/specs/paper-estructura.md) |
+| [`docs/estado-del-arte.md`](docs/estado-del-arte.md) | Los trabajos sobre el dataset de Tetuán y dónde se ubica el proyecto |
+| [`docs/historico.md`](docs/historico.md) | Cómo sortear un solo año de histórico, con la validación externa en Ceuta |
+| [`docs/protocolo-reanalisis-tb1.md`](docs/protocolo-reanalisis-tb1.md), [`docs/calibracion-pareadas-tb1.md`](docs/calibracion-pareadas-tb1.md) | El reanálisis de Tetuán y Ceuta y la calibración de sus pruebas pareadas |
+| [`docs/auditoria-metodologica.md`](docs/auditoria-metodologica.md), [`docs/auditoria-inicial-experimentos.md`](docs/auditoria-inicial-experimentos.md), [`docs/auditoria-notebooks.md`](docs/auditoria-notebooks.md) | Las auditorías del método, de los datos y modelos, y de los notebooks |
+| [`docs/investigacion/`](docs/investigacion/README.md) | La revisión de la literatura, el baseline del COES y el diseño de experimentos, con sus scripts |
+| [`docs/conciliacion-demanda-coes.md`](docs/conciliacion-demanda-coes.md) | Cómo cuadran el Programa Diario, la API, el portal y el IEOD del COES |
+| **Datos** | |
+| [`docs/negocio.md`](docs/negocio.md), [`docs/investigacion.md`](docs/investigacion.md), [`docs/datos.md`](docs/datos.md) | Negocio, investigación previa y datos de Tetuán |
+| [`docs/peru/`](docs/peru/tablas.md) | El SEIN: [tablas de referencia](docs/peru/tablas.md), [datos abiertos de electricidad](docs/peru/energia.md) y [de El Niño](docs/peru/nino.md) |
+| **Paper y exposición** | |
+| [`paper/`](paper/README.md) | El short paper IEEE (Quarto, el PDF lo compila Actions) y el informe técnico completo |
+| [`docs/presentacion/`](docs/presentacion/README.md), [`docs/demo/`](docs/demo/README.md) | El deck, el kit de la demo y sus capturas |
+| [`docs/guion-exposicion.md`](docs/guion-exposicion.md), [`docs/guion-solo.md`](docs/guion-solo.md), [`docs/guia-defensa.md`](docs/guia-defensa.md) | Los guiones de la exposición y la guía de defensa |
 
 <p align="right">(<a href="#inicio">volver arriba</a>)</p>
 
@@ -142,8 +154,7 @@ que el modelo vio, y medir qué ayuda más a adaptarla durante un evento extraor
 | **Lo difícil** | El verano y una transferencia de carga que el entrenamiento no contiene | Siete veranos, entrenando con y sin un verano previo | Un nivel de demanda nunca visto, distinto en cada área |
 | **Papel en el paper** | Objetivo específico 1, con la tabla contra el estado del arte | Objetivo específico 2 | **Caso central:** la mitad o más de los resultados |
 
-La spec completa del proyecto y de la app, y el borrador de la estructura del paper, están en el
-[PR #11](https://github.com/R0SEWT/tetouan-power-forecast/pull/11).
+La spec original del proyecto y de la app, y la estructura del paper, están en [`docs/specs/`](docs/specs/proyecto-sein.md).
 
 <p align="right">(<a href="#inicio">volver arriba</a>)</p>
 
@@ -188,9 +199,9 @@ es un resultado y se reporta con su intervalo.
 |---|---|---|---|
 | **1 · Tetuán** | Negocio, datos y preparación ([`01_datos_preparacion`](notebooks/01_datos_preparacion.ipynb)); modelado y evaluación ([`02_modelado_evaluacion`](notebooks/02_modelado_evaluacion.ipynb)); [estado del arte](docs/estado-del-arte.md) | Le gana a la mejor de las tres referencias ingenuas en los 24 meses-zona del origen móvil; en la prueba de noviembre y diciembre, el error queda entre 41 y 56 % por debajo de ella. En el reanálisis, frente al promedio de los deltas diario y semanal, gana en la Zona 1 (3.8 %) y pierde en las Zonas 2 y 3 (−3.9 y −16.5 %) ([protocolo](docs/protocolo-reanalisis-tb1.md); paper, §5.1) | — |
 | **2 · Ceuta** | Validación externa ([`experimentos/ceuta`](experimentos/ceuta/), [`docs/historico.md`](docs/historico.md)) | El objetivo en razón gana en los 25 pares de verano e historia; sin haber visto un verano, 2.31 % de MAPE frente a 4.62 % de la mejor de las tres referencias. En el reanálisis, el delta semanal le gana al modelo sin verano los cinco veranos (2.06 frente a 2.33 %; paper, §5.2) | — |
-| **3 · SEIN** | Ingesta del COES y de las exógenas (notebooks [`00_medallon_coes`](notebooks/00_medallon_coes.ipynb) y [`00c_exogenas`](notebooks/00c_exogenas.ipynb)); comprensión y preparación ([`01_sein_datos_preparacion`](notebooks/01_sein_datos_preparacion.ipynb)); línea base de 2025 ([`experimentos/sein`](experimentos/sein/)); modelado y evaluación en 2025 ([`02_sein_modelado_evaluacion`](notebooks/02_sein_modelado_evaluacion.ipynb)); prueba de 2026 ([`03_sein_prueba_2026`](notebooks/03_sein_prueba_2026.ipynb)); modelos fundacionales y modelo híbrido ([`04_sein_modelos_fundacionales`](notebooks/04_sein_modelos_fundacionales.ipynb), scripts en [`experimentos/fundacionales`](experimentos/fundacionales/)); explicabilidad con SHAP, privacidad y seguridad del modelo de la app ([`05_sein_explicabilidad`](notebooks/05_sein_explicabilidad.ipynb)); [tablas de referencia](docs/peru/tablas.md); base de la app | En 2026, con El Niño extraordinario, el modelo fijo le gana a la mejor referencia en las tres áreas y los dos horizontes (a 1 h, 52 % en el Norte, 58 % en el Centro y 29 % en el Sur); reentrenar cada semana y las exógenas aportan como mucho alrededor de 1 %, y a 24 h el clima empeora el pronóstico. Extensión (notebook 04): combinar un Chronos-2 ajustado con feriados y un XGBoost que usa el pronóstico de un modelo fundacional baja el error del Random Forest en las tres áreas y los dos horizontes (Centro a 24 h: de 86.1 a 75.2 MW en 2025 y de 78.1 a 71.9 en 2026). Explicabilidad (notebook 05): el modelo de la app pronostica con la demanda reciente y el calendario, y su peor error de 2026 es el feriado del lunes 29 de junio | La comparación justa con la Programación Diaria del COES (en curso) |
-| **App** | Frontend propio y backend FastAPI que ejecutan el XGBoost global sobre las capas reales: pronóstico a 1 h y 24 h, escenarios, sensibilidad y diagnóstico ([`pronosticador_real.py`](app/backend/pronosticador_real.py)) | En 2026, a 1 h, el mismo error que el XGBoost del notebook 03 | La demo en la 4060 |
-| **Paper** | Objetivos y estructura en tres actos, con las tablas de Tetuán y Ceuta | — | Redacción, con los resultados de 2026 |
+| **3 · SEIN** | Ingesta del COES y de las exógenas (notebooks [`00_medallon_coes`](notebooks/00_medallon_coes.ipynb) y [`00c_exogenas`](notebooks/00c_exogenas.ipynb)); comprensión y preparación ([`01_sein_datos_preparacion`](notebooks/01_sein_datos_preparacion.ipynb)); línea base de 2025 ([`experimentos/sein`](experimentos/sein/)); modelado y evaluación en 2025 ([`02_sein_modelado_evaluacion`](notebooks/02_sein_modelado_evaluacion.ipynb)); prueba de 2026 ([`03_sein_prueba_2026`](notebooks/03_sein_prueba_2026.ipynb)); modelos fundacionales y modelo híbrido ([`04_sein_modelos_fundacionales`](notebooks/04_sein_modelos_fundacionales.ipynb), scripts en [`experimentos/fundacionales`](experimentos/fundacionales/)); explicabilidad con SHAP, privacidad y seguridad del modelo de la app ([`05_sein_explicabilidad`](notebooks/05_sein_explicabilidad.ipynb)); [tablas de referencia](docs/peru/tablas.md); base de la app | En 2026, con El Niño extraordinario, el modelo fijo le gana a la mejor referencia en las tres áreas y los dos horizontes (a 1 h, 52 % en el Norte, 58 % en el Centro y 29 % en el Sur); reentrenar cada semana y las exógenas aportan como mucho alrededor de 1 %, y a 24 h el clima empeora el pronóstico. Extensión (notebook 04): combinar un Chronos-2 ajustado con feriados y un XGBoost que usa el pronóstico de un modelo fundacional baja el error del Random Forest en las tres áreas y los dos horizontes (Centro a 24 h: de 86.1 a 75.2 MW en 2025 y de 78.1 a 71.9 en 2026). Explicabilidad (notebook 05): el modelo de la app pronostica con la demanda reciente y el calendario, y su peor error de 2026 es el feriado del lunes 29 de junio La comparación justa con la Programación Diaria del COES (trabajo futuro; ver la [conciliación](docs/conciliacion-demanda-coes.md)) |
+| **App** | Frontend propio y backend FastAPI que ejecutan el XGBoost global sobre las capas reales: pronóstico a 1 h y 24 h, escenarios, sensibilidad y diagnóstico ([`pronosticador_real.py`](app/backend/pronosticador_real.py)); publicada en <https://curva.rosewt.dev> ([`despliegue/`](despliegue/README.md)) | En 2026, a 1 h, el mismo error que el XGBoost del notebook 03 | — |
+| **Paper** | El short paper en estilo IEEE ([`paper/quarto/`](paper/quarto/)) y el informe técnico completo ([`paper/paper.md`](paper/paper.md)) | Los tres actos con los resultados de 2026 | — |
 
 <p align="right">(<a href="#inicio">volver arriba</a>)</p>
 
@@ -284,16 +295,13 @@ responde con datos de prueba sintéticos. Para los intervalos usa los errores fu
 | `notebooks/` | `00_*` arman las capas de cada caso en el Drive; después, un notebook por tramo de CRISP-DM: `01_datos_preparacion` y `02_modelado_evaluacion` (Tetuán), `01_sein_datos_preparacion`, `02_sein_modelado_evaluacion`, `03_sein_prueba_2026`, `04_sein_modelos_fundacionales` y `05_sein_explicabilidad` (SEIN). |
 | `src/tetouan_power_forecast/` | Código compartido por los notebooks y la app. Tetuán: `medallon`, `datos`, `perfiles`, `metricas`, `variables`, `modelos`, `evaluacion`. Ceuta: `ceuta`. SEIN: la ingesta del IEOD (`coes`), las exógenas (`exogenas`), el dataset por área con la regla de información (`variables_sein`), el pipeline parametrizado por la ruta de los datos (`pipeline_sein`), la explicabilidad con SHAP en MW (`explicabilidad`), el modelado (`modelado_sein`: candidatos, dataset global, políticas de reentrenamiento y regímenes), la evaluación de los modelos fundacionales (`fundacionales`) y las tablas de áreas, empresas, subestaciones y feriados (`tablas`). |
 | `app/` | `backend/`: la API FastAPI y su contrato; `web/`: el frontend; `medicion/`: la medición de usabilidad y accesibilidad de la app (método y resultados en [`docs/app-hcd.md`](docs/app-hcd.md)); `levantar.sh`: levanta backend y web. |
-| `experimentos/` | Los scripts que respaldan las cifras: `historico/` (un solo año en Tetuán), `ceuta/` (validación externa) y `sein/` (línea base de 2025 y la corrida en Colab). |
-| `tests/` | Pruebas de `src/`, de los experimentos y del contrato de la app, con pytest. |
-| `docs/negocio.md` | Comprensión del negocio de Tetuán: decisión, objetivos, criterios de éxito, riesgos y plan. |
-| [`docs/producto-final.md`](docs/producto-final.md) | El producto final: visión, usuarios, ideas priorizadas para la entrega y la siguiente iteración, y riesgos. |
-| `docs/investigacion.md` | Qué zona de Tetuán es cuál, qué tan difícil es cada una y cómo pronostica la industria. |
-| `docs/estado-del-arte.md` | Los trabajos que usan el dataset de Tetuán y cómo se posiciona el proyecto. |
-| `docs/historico.md` | Cómo sortear que solo hay un año de histórico, con la validación externa en Ceuta. |
-| `docs/datos.md` | Procedencia, diccionario de variables y las capas del pipeline de Tetuán. |
-| `docs/peru/` | Las tablas de referencia del SEIN y sus fuentes. |
-| `.github/` | CI (ruff + pytest en cada push a `main` o `develop` y en cada PR), plantilla de PR y Dependabot. |
+| `experimentos/` | Los scripts que respaldan las cifras: `historico/` (un solo año en Tetuán), `ceuta/` (validación externa), `sein/` (línea base de 2025 y la corrida en Colab), `fundacionales/` (Chronos y compañía), `temperatura/` (temperatura pronosticada), `sesgo/` (sesgo y rango) y `en_vivo/` (la corrida diaria y la conciliación con el COES). |
+| `despliegue/` | Empaquetar y publicar la app (Hugging Face, Azure Container Apps, Netlify) y su prueba de humo; el `Dockerfile` está en la raíz. |
+| `tests/` | Pruebas de `src/`, de los experimentos, del despliegue y del contrato de la app, con pytest. |
+| `docs/` | La documentación: ver el [mapa de la documentación](#documentacion). |
+| `paper/` | El short paper (Quarto) y el informe técnico. |
+| `entregables/` | Los notebooks y el PDF tal como se entregaron en el curso; no se mantienen. |
+| `.github/` | CI (ruff + pytest en cada push a `main` o `develop` y en cada PR), el PDF del paper, la imagen de la app, plantilla de PR y Dependabot. |
 | `data/` | Copia local de las capas (las compartidas están en el Drive). No se versiona. |
 
 <p align="right">(<a href="#inicio">volver arriba</a>)</p>
@@ -303,8 +311,7 @@ responde con datos de prueba sintéticos. Para los intervalos usa los errores fu
 ## Convenciones
 
 - **Git Flow**: nada entra directo a `develop` ni a `main`. Una rama por unidad de trabajo
-  (`feature/modelado`, `feature/app`, …), PR hacia `develop` y una fusión a `main` por entregable,
-  con tag (`tb1-avance`, `tb1-final`).
+  (`feature/modelado`, `feature/app`, …), PR hacia `develop`; `develop` se fusiona a `main` cuando está estable.
 - **Un notebook, una persona a la vez**: git no sabe combinar dos versiones de un `.ipynb` editadas
   en paralelo. Si dos personas avanzan a la vez, cada una trabaja en su propio notebook.
 - **Lo repetido va a `src/`**: si dos notebooks (o un notebook y la app) usan la misma función,
