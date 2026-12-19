@@ -164,4 +164,5 @@ terms of its source. To cite Curva, use [`CITATION.cff`](CITATION.cff).
 ## Author
 
 Built by [Rody Vilchez](https://rosewt.dev) ([@R0SEWT](https://github.com/R0SEWT)). Curva started as a course project
-at UPC (Lima, term 2026-2).
+at UPC (Lima, term 2026-2). A one-page case study is at
+[rosewt.dev/projects/curva](https://rosewt.dev/projects/curva/).
