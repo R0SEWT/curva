@@ -171,7 +171,7 @@ def resolver(imagen: str, registro: Registro | None = None) -> str:
     digest = registro.digest(etiqueta)
     if digest is None:
         raise ErrorAzure(f"{ref} no está en {REGISTRO}: ¿se hizo push del commit y terminó el workflow «Imagen»? "
-                         "(https://github.com/R0SEWT/tetouan-power-forecast/actions/workflows/imagen.yml)")
+                         "(https://github.com/R0SEWT/curva/actions/workflows/imagen.yml)")
     return f"{IMAGEN}@{digest}" if etiqueta == "latest" else ref
 
 

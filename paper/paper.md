@@ -886,7 +886,7 @@ celdas de texto) para exportarlas a la versión final.
 | 9 | Error mes a mes en 2026: modelo fijo, reentrenado y mejor referencia, por área y horizonte | `notebooks/03_sein_prueba_2026.ipynb`, celda 16 | 5.4 |
 | 10 | Norte, dos semanas de julio de 2026 (el pico de El Niño): lo real, el modelo fijo, el reentrenado y la referencia, a 1 y 24 h; y los residuos del modelo fijo | `03_sein_prueba_2026.ipynb`, celda 20 | 6.2 |
 | 11 | Tetuán: origen móvil mensual y error por hora en la prueba | `notebooks/02_modelado_evaluacion.ipynb`, celdas 22 y 26 | 5.1 |
-| 12 | La iteración del Entregable 7: los mismos modelos en nivel y en razón frente a las tres referencias | `entregables/Entregable6_MDS_Grupo03.ipynb`, celda 86 | 7 |
+| 12 | La iteración del Entregable 7: los mismos modelos en nivel y en razón frente a las tres referencias | [`entregables/Entregable6_MDS_Grupo03.ipynb`](https://github.com/R0SEWT/curva/blob/curso-tb1-entrega/entregables/Entregable6_MDS_Grupo03.ipynb), celda 86 | 7 |
 | 13 | Captura de «Detalle»: escenarios de temperatura y diagnóstico *(pendiente: tomarla en la demo; las de «Ahora» y «Confianza» son la figura 19)* | `app/web/index.html` | 4.6 |
 | 14 | Modelos fundacionales sin entrenar: mejora frente a la mejor referencia por modelo, área y horizonte, 2025 y 2026 | `notebooks/04_sein_modelos_fundacionales.ipynb` (rama `feature/modelos-fundacionales`, PR #32), celda 7 | 5.5 |
 | 15 | Mes a mes en 2025 y 2026: el Random Forest, el mejor zero-shot, el mejor ajuste fino, el híbrido y la combinación, por área y horizonte | `04_sein_modelos_fundacionales.ipynb`, celda 19 | 5.5 |
@@ -1256,7 +1256,7 @@ Las tablas de 2025 son de la corrida del notebook 02 del SEIN del 4 de noviembre
 [^adap26]: `data/reportes/sein/prueba_2026/adaptacion.csv` y `efectos_adaptacion.csv` (notebook 03, celdas 13 y 14).
 [^hip26]: `data/reportes/sein/prueba_2026/hipotesis.csv` (notebook 03, celda 22); las hipótesis, en el notebook 02,
     celda 34.
-[^e7]: `entregables/Entregable6_MDS_Grupo03.ipynb`, celda 93 (conclusiones): "ayer" 1,007 kW (MAPE 3.5 %); en nivel,
+[^e7]: [`entregables/Entregable6_MDS_Grupo03.ipynb`](https://github.com/R0SEWT/curva/blob/curso-tb1-entrega/entregables/Entregable6_MDS_Grupo03.ipynb), celda 93 (conclusiones): "ayer" 1,007 kW (MAPE 3.5 %); en nivel,
     Random Forest 1,795 y XGBoost 1,958; en razón, XGBoost 526 (MAPE 1.8 %) y Random Forest 544.
 [^fm]: `notebooks/04_sein_modelos_fundacionales.ipynb` (rama `feature/modelos-fundacionales`, commit `bf1098b`,
     PR #32), ejecutado el 13 de noviembre de 2026: §2 zero-shot (celda 7), §3 contexto 8,192 (celda 9), §4 Chronos-2

@@ -33,8 +33,8 @@ Zona 2).
 ## En Colab
 
 ```python
-!git clone -q -b develop https://github.com/R0SEWT/tetouan-power-forecast
-%cd tetouan-power-forecast
+!git clone -q -b develop https://github.com/R0SEWT/curva
+%cd curva
 !pip install -q -e .
 
 import os, sys

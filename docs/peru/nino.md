@@ -55,7 +55,7 @@ Columnas: **Res./cobertura** = resolución y cobertura; **Rezago** = rezago de p
 
 ## 2. Calidad de los datos (resultados con cifras)
 
-Scripts en [`experimentos/peru/verificacion/nino/`](https://github.com/R0SEWT/tetouan-power-forecast/tree/035a8ed/experimentos/peru/verificacion/nino) (archivados en el commit `035a8ed` del PR #11): `indices_qc.py`, `oni_rev.py`, `clima_qc.py`, `lag_util.py` y `anom_2026.py`. Las descargas no se versionan.
+Scripts en [`experimentos/peru/verificacion/nino/`](https://github.com/R0SEWT/curva/tree/035a8ed/experimentos/peru/verificacion/nino) (archivados en el commit `035a8ed` del PR #11): `indices_qc.py`, `oni_rev.py`, `clima_qc.py`, `lag_util.py` y `anom_2026.py`. Las descargas no se versionan.
 
 ### 2.1 Huecos y consistencia
 

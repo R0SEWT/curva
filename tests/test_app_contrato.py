@@ -414,8 +414,11 @@ def test_cors_rechaza_otros_origenes(cliente):
 
 def test_frontend_sin_librerias_externas():
     html = (WEB / "index.html").read_text(encoding="utf-8")
-    externos = re.findall(r'(?:src|href)="(https?://[^"]+)"', html)
+    # Lo que se carga (scripts, estilos, imágenes); los enlaces <a> a otras páginas no son librerías
+    externos = re.findall(r'<(?:script|link|img)\b[^>]*\b(?:src|href)="(https?://[^"]+)"', html)
     assert all(u.startswith("https://fonts.") for u in externos), externos
+    enlaces = re.findall(r'<a\b[^>]*\bhref="(https?://[^"]+)"', html)
+    assert enlaces, "la ficha técnica enlaza al autor, al código y al paper"
     assert '<html lang="es"' in html
     json.loads((WEB / "manifest.json").read_text(encoding="utf-8"))
 
