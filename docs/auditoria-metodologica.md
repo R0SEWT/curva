@@ -3,7 +3,7 @@
 Fecha: 12 de noviembre de 2026. Alcance: la metodología de los tres casos (Tetuán, Ceuta y el SEIN) tal como
 quedó en la rama `develop` (commit `447bbc1`), con foco en el caso central del SEIN. Se revisaron el código
 de `src/`, los notebooks ejecutados (`01_sein_datos_preparacion`, `02_sein_modelado_evaluacion`,
-`03_sein_prueba_2026`, `01_datos_preparacion`, `02_modelado_evaluacion` y `entregables/Entregable6_MDS_Grupo03`),
+`03_sein_prueba_2026`, `01_datos_preparacion`, `02_modelado_evaluacion` y [`entregables/Entregable6_MDS_Grupo03`](https://github.com/R0SEWT/curva/blob/curso-tb1-entrega/entregables/Entregable6_MDS_Grupo03.ipynb)),
 las tablas de resultados de 2025 (`reportes/sein/modelado/*.csv`, corrida del 4-nov en la L4) y de 2026
 (`reportes/sein/prueba_2026/*.csv`), la spec (`docs/superpowers/specs/2026-10-23-demanda-sein-areas-design.md`,
 PR #11), `docs/` y el historial de git. **No se reejecutó nada y no se cambió ningún notebook, código ni
@@ -417,7 +417,7 @@ paper, §5.2).
 
 **Entregable 7 (D15).** La versión entregada al curso (4 de noviembre) evaluaba en nivel y contra la
 persistencia: los dos modelos le ganaban a la persistencia pero perdían contra "ayer" (Random Forest 1,795 kW y
-XGBoost 1,958 frente a 1,007 kW de "ayer"). La versión corregida (`entregables/Entregable6_MDS_Grupo03.ipynb`,
+XGBoost 1,958 frente a 1,007 kW de "ayer"). La versión corregida ([`entregables/Entregable6_MDS_Grupo03.ipynb`](https://github.com/R0SEWT/curva/blob/curso-tb1-entrega/entregables/Entregable6_MDS_Grupo03.ipynb),
 celda 93) pasa al objetivo en razón, agrega las tres referencias, el hueco y el MAPE, y los dos modelos quedan
 cerca de la mitad del error de "ayer" (XGBoost 526 kW, Random Forest 544). Es el mejor ejemplo de CRISP-DM como
 ciclo que tiene el grupo y va en "lecciones aprendidas", con la fecha y lo que cambió. Riesgo a manejar en la

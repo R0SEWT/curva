@@ -3,7 +3,7 @@
 Fecha de verificación: 23-oct-2026 (hora de Lima). Todo lo que figura como "verificado" se comprobó en el sitio con
 peticiones reales o con muestras descargadas y analizadas con scripts de Python. Lo demás está marcado como tal.
 
-Los scripts de verificación están en [`experimentos/peru/verificacion/energia/`](https://github.com/R0SEWT/tetouan-power-forecast/tree/035a8ed/experimentos/peru/verificacion/energia) (archivados en el commit `035a8ed` del PR #11; no están en la rama principal).
+Los scripts de verificación están en [`experimentos/peru/verificacion/energia/`](https://github.com/R0SEWT/curva/tree/035a8ed/experimentos/peru/verificacion/energia) (archivados en el commit `035a8ed` del PR #11; no están en la rama principal).
 Las muestras descargadas no se versionan.
 
 > Los datos del COES y los artículos de prensa citados son de terceros. Los consumos por cliente (Distriluz,

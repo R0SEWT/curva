@@ -117,7 +117,7 @@ pytest on every pull request ([`.github/workflows/ci.yml`](.github/workflows/ci.
 **Run it locally** with [uv](https://docs.astral.sh/uv/) and Python 3.12:
 
 ```bash
-git clone https://github.com/R0SEWT/tetouan-power-forecast && cd tetouan-power-forecast
+git clone https://github.com/R0SEWT/curva && cd curva
 uv sync --extra dev --extra app
 uv run pytest -q
 app/levantar.sh        # API and web at http://localhost:8080
@@ -154,6 +154,12 @@ IGP and NOAA, and supply-quality records from Osinergmin. Sources and their term
 
 The documentation, the notebooks and the app are in Spanish. The repository and the Python package keep the name of
 the first case study, `tetouan-power-forecast`.
+
+## License
+
+Code under the [MIT License](LICENSE); documentation and figures under CC BY 4.0
+([`LICENSE-docs.md`](LICENSE-docs.md)). The paper's rights stay with its authors, and third-party data keeps the
+terms of its source. To cite Curva, use [`CITATION.cff`](CITATION.cff).
 
 ## Author
 
