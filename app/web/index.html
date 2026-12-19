@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Curva · Pronóstico de la demanda eléctrica del Perú</title>
+  <meta name="description" content="Curva: el pronóstico abierto de la demanda eléctrica del Perú (el SEIN), por áreas. Cuánta electricidad se usará hoy y mañana en Norte, Centro y Sur, con su rango y su error publicado.">
+  <meta name="theme-color" content="#f4f6f8">
+  <meta name="color-scheme" content="light dark">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%230e1726'/%3E%3Cpath d='M10 42c7 0 9-20 17-20s8 16 14 16 7-12 13-14' fill='none' stroke='%23fff' stroke-width='5' stroke-linecap='round'/%3E%3Ccircle cx='54' cy='24' r='5' fill='%234a93ea'/%3E%3C/svg%3E">
+
+  <!-- Tema antes de pintar (sin parpadeo): el guardado o, si no hay, el del sistema -->
+  <script>
+    (() => {
+      let t = null;
+      try { t = localStorage.getItem('tpf-tema'); } catch { /* sin almacenamiento */ }
+      if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      document.documentElement.dataset.theme = t;
+    })();
+  </script>
+  <!-- Pide los datos de arranque mientras baja app.js (lo que más pesa en una red lenta): app.js los reutiliza -->
+  <script>
+    (() => {
+      const u = new URLSearchParams(location.search).get('api');
+      // Igual que API en app.js: el mismo origen, salvo la web sola de levantar.sh (:8080) o abierta como archivo
+      const api = u ? u.replace(/\/+$/, '') : (location.protocol === 'file:' || !location.hostname
+        ? 'http://localhost:8000'
+        : location.port === '8080' ? `${location.protocol}//${location.hostname}:8000` : location.origin);
+      const rutas = ['/salud', '/areas', '/resumen', '/modelos'];
+      const h = location.hash || '#/';
+      const m = h.match(/^#\/(ahora|area|confianza)\/([^?]+)(?:\?(.*))?$/);
+      const area = m ? m[2] : (() => { try { return localStorage.getItem('tpf-area') || 'centro'; } catch { return 'centro'; } })();
+      const q = new URLSearchParams(m && m[3] ? m[3] : '');
+      if (!m || m[1] === 'ahora') {
+        // «Ahora» del área elegida (de ella sale el número); las otras dos, después del número (app.js)
+        const extra = new URLSearchParams();
+        if (q.get('fecha') && q.get('hora')) extra.set('origen', `${q.get('fecha')}T${q.get('hora')}`);
+        if (q.get('modelo')) extra.set('modelo', q.get('modelo'));
+        rutas.push(`/ahora/${area}${extra.toString() ? `?${extra}` : ''}`);
+      } else if (m[1] === 'area') {
+        const s = new URLSearchParams();
+        ['fecha', 'horizonte', 'variante', 'modelo'].forEach((k) => { if (q.get(k)) s.set(k, q.get(k)); });
+        if (s.get('fecha') && s.get('horizonte') && s.get('variante')) rutas.push(`/series/${area}?${s}`);
+      }
+      window.PRECARGA = new Map(rutas.map((r) => [r, fetch(api + r).catch(() => null)]));
+    })();
+  </script>
+  <!-- Tipografías del sistema: sin peticiones a terceros, funciona sin internet en una sala de control -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="saltar" href="#principal" id="saltar">Saltar al contenido</a>
+  <div id="app" class="app">
+
+    <header class="cab">
+      <div class="cab-in">
+        <a class="cab-marca" href="#/" aria-label="Curva, pronóstico de la demanda eléctrica del Perú: ir a «Ahora»">
+          <svg width="30" height="30" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="15" fill="currentColor"/><path d="M10 42c7 0 9-20 17-20s8 16 14 16 7-12 13-14" fill="none" stroke="var(--surface)" stroke-width="5" stroke-linecap="round"/><circle cx="54" cy="24" r="5" fill="var(--pron)"/></svg>
+          <span class="marca-txt"><b>Curva</b><span class="marca-sub">Pronóstico de la demanda eléctrica<span class="marca-pais"> del Perú</span></span></span>
+        </a>
+        <nav class="nav" id="navPantallas" aria-label="Pantallas">
+          <a href="#/" data-nav="ahora">Ahora</a>
+          <a href="#/confianza/centro" data-nav="confianza">Confianza</a>
+          <a href="#/area/centro" data-nav="detalle">Detalle</a>
+        </nav>
+        <div class="cab-der">
+          <span id="estadoDatos" class="estado" hidden><i aria-hidden="true"></i><span class="txt" id="estadoTxt"></span></span>
+          <button id="btnFicha" class="icono" type="button" aria-label="Modelo y datos: la ficha técnica" title="Modelo y datos">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+          </button>
+          <button id="btnTema" class="icono" type="button" aria-label="Cambiar a modo oscuro" title="Modo claro u oscuro">
+            <svg id="iconoLuna" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            <svg id="iconoSol" hidden width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <div id="bannerError" class="banner-error" role="alert" hidden></div>
+    <div id="bannerAviso" class="banner-error banner-aviso" role="status" hidden></div>
+    <div id="avisoDespertar" class="banner-error banner-aviso" role="status" hidden>Despertando el servidor, unos segundos…</div>
+
+    <!-- Ahora: la pantalla de entrada. Un solo gráfico de hoy y las próximas 24 h, con las cifras arriba -->
+    <main id="vistaAhora" class="pantalla" hidden>
+      <!-- La pregunta del día, su respuesta y, debajo, el gráfico que la prueba -->
+      <div class="contexto">
+        <div class="contexto-titulo">
+          <h1 id="principal" class="pregunta" tabindex="-1">Ahora</h1>
+          <div id="ahRespuesta" class="resp-dia" aria-live="polite"></div>
+          <p id="ahModo" class="modo-linea"></p>
+          <p id="ahDiaCompleto" class="dia-completo" aria-live="polite" hidden></p>
+        </div>
+        <div class="mandos">
+          <nav id="ahAreas" class="seg areas-seg" aria-label="Área"></nav>
+          <div class="cuando" role="group" aria-label="Qué momento ver">
+            <div class="atajos">
+              <button type="button" id="ahHoy" class="btn-hoy" aria-pressed="true">Hoy</button>
+              <button type="button" class="btn-hoy" data-atajo="1" aria-pressed="false">Ayer</button>
+              <button type="button" class="btn-hoy" data-atajo="7" aria-pressed="false">Hace una semana</button>
+            </div>
+            <!-- Fecha y hora propias: siempre dd/mm/aaaa y 24 h, sin importar el idioma del navegador -->
+            <div class="campo campo-fecha"><label for="ahFecha">Ver otro día</label>
+              <span class="campo-con-boton">
+                <input type="text" id="ahFecha" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="dd/mm/aaaa" maxlength="10" aria-describedby="ahFechaLarga ahFechaAyuda">
+                <button type="button" id="ahCalendario" class="btn-calendario" aria-label="Elegir el día en un calendario" title="Calendario">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+                </button>
+                <input type="date" id="ahFechaNativa" class="fecha-nativa" tabindex="-1" aria-hidden="true">
+              </span>
+            </div>
+            <label class="campo campo-hora"><span>A las</span><input type="text" id="ahHora" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="hh:mm" maxlength="5" aria-describedby="ahFechaAyuda"></label>
+            <span id="ahFechaLarga" class="visually-hidden"></span>
+            <span id="ahFechaAyuda" class="ayuda-fecha" role="status">Escribe 10/03 o 1003; la hora, 19 o 1930</span>
+          </div>
+        </div>
+      </div>
+      <p id="ahAviso" class="aviso-linea" role="status" hidden></p>
+      <details id="ahTodas" class="todas">
+        <summary><span id="ahTodasTit">Todas las cifras de hoy</span> <span id="ahTodasQue" class="todas-que"></span></summary>
+        <section id="ahCifras" class="kpis" aria-label="Todas las cifras" aria-busy="true"></section>
+      </details>
+      <div class="grid-principal">
+        <div class="col-izq">
+        <section class="card orden-grafico" aria-labelledby="ahGrafTitulo">
+          <div class="card-h card-h-grafico">
+            <h2 id="ahGrafTitulo">Hoy y las próximas 24 horas</h2>
+            <div class="leyenda" id="ahLeyenda">
+              <span class="it"><span class="mk real"></span>Real (COES)</span>
+              <span class="it"><span class="mk pron"></span>Pronóstico</span>
+              <span class="it"><span class="mk banda"></span><span id="ahLeyRango">Rango del 90 %</span></span>
+              <label><input type="checkbox" id="ahRef" checked><span class="mk ref"></span><span id="ahLeyRef">Referencia</span></label>
+              <label id="ahDespuesCampo" hidden><input type="checkbox" id="ahDespues"><span class="mk despues" aria-hidden="true"></span>Mostrar lo que pasó después</label>
+            </div>
+          </div>
+          <div class="card-b">
+            <div id="ahLienzo" class="chart lienzo" tabindex="0" role="slider" aria-describedby="ahGrafSub ahDesc" aria-busy="true" aria-label="Gráfico de la demanda: cargando" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0" aria-valuetext="Cargando"></div>
+            <p id="ahGrafSub" class="sub"></p>
+            <div class="pie-grafico">
+              <details class="datos" id="ahTablaDet"><summary>Ver los datos del gráfico en una tabla</summary><p id="ahDesc" class="nota-pie"></p><div id="ahTabla"></div></details>
+              <span class="acciones-grafico"><button type="button" id="ahCsv" class="btn-enlace btn-chico">Descargar CSV</button></span>
+            </div>
+          </div>
+        </section>
+        <!-- Debajo del gráfico, El Niño: entre la respuesta y el gráfico que la prueba no queda nada más que las cifras -->
+        <div class="bajo-grafico">
+          <div class="titulo-fila"><a id="chipRegimen" class="chip chip-enlace" href="#/confianza/centro?seccion=nino"><span id="chipRegimenTxt">El Niño costero: cargando</span></a><span id="chipPrueba" class="chip" hidden>Datos de prueba: series sintéticas</span></div>
+        </div>
+        <section class="card orden-origen" aria-labelledby="ahOrigenTit">
+          <div class="card-h"><h2 id="ahOrigenTit">¿De dónde sale el número?</h2></div>
+          <div class="card-b" id="ahOrigen"></div>
+        </section>
+        </div>
+        <aside class="lado" aria-label="Rendición de cuentas">
+          <section class="card" aria-labelledby="ahAyerTit">
+            <div class="card-h"><h2 id="ahAyerTit">Lo que dijimos ayer para esta hora</h2></div>
+            <div class="card-b" id="ahAyer" aria-live="polite"></div>
+          </section>
+          <section class="card" aria-labelledby="ahBuenoTit">
+            <div class="card-h"><h2 id="ahBuenoTit">¿Qué tan bueno es?</h2></div>
+            <div class="card-b" id="ahBueno"></div>
+          </section>
+        </aside>
+      </div>
+      <p class="pie-nota" id="ahPie"></p>
+    </main>
+
+    <!-- Confianza y Detalle: su HTML, su código y sus estilos llegan al abrirlas (confianza.js, detalle.js) -->
+    <main id="vistaConfianza" class="pantalla" hidden></main>
+
+    <main id="vistaArea" class="vista vista-area" hidden></main>
+
+    <!-- Ficha técnica -->
+    <dialog id="dlgFicha" class="modal" aria-labelledby="tituloFicha">
+      <div class="modal-head">
+        <h2 id="tituloFicha">Ficha técnica</h2>
+        <button id="btnCerrarFicha" class="chip-btn icon-only" type="button" aria-label="Cerrar la ficha técnica">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div id="fichaCuerpo" class="modal-body"></div>
+    </dialog>
+  </div>
+
+  <script src="app.js" defer></script>
+</body>
+</html>

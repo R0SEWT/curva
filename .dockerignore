@@ -1,0 +1,17 @@
+# Lo que la imagen de la app no necesita: datos (se bajan del Hub o se montan), entornos, notebooks, documentos, el
+# paper y la medición
+.git
+.github
+.venv
+**/__pycache__
+**/node_modules
+.ruff_cache
+data
+notebooks
+entregables
+experimentos
+docs
+paper
+tests
+app/medicion
+*.ipynb

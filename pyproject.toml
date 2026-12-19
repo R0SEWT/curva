@@ -1,7 +1,7 @@
 [project]
 name = "tetouan-power-forecast"
 version = "0.1.0"
-description = "Pronóstico del consumo eléctrico de la Zona 1 de Tetuán a una hora (t+6), con CRISP-DM"
+description = "Curva: pronóstico de la demanda eléctrica por área del SEIN (Perú) cada 30 minutos, con Tetuán y Ceuta como antecedentes"
 requires-python = ">=3.12"
 dependencies = [
     "pandas>=2.2",
@@ -10,10 +10,19 @@ dependencies = [
     "matplotlib>=3.8",
     "seaborn>=0.13",
     "ucimlrepo>=0.0.7",
+    "pyarrow>=15.0",
+    "openpyxl>=3.1.5",
+    "xgboost>=2.0",  # Gradient Boosting del SEIN, en la GPU cuando la hay
 ]
+
+[project.scripts]
+tetouan = "tetouan_power_forecast.medallon:main"
 
 [project.optional-dependencies]
 dev = ["pytest>=8.0", "ruff>=0.4", "jupyterlab>=4.0"]
+app = ["fastapi>=0.115", "uvicorn>=0.30", "httpx>=0.27", "holidays>=0.50"]
+# El contenedor de despliegue (Hugging Face Spaces) baja los datos de un dataset del Hub: ver despliegue/README.md
+despliegue = ["huggingface_hub>=1.33,<2"]
 
 [build-system]
 requires = ["hatchling"]
@@ -25,8 +34,9 @@ packages = ["src/tetouan_power_forecast"]
 [tool.ruff]
 line-length = 100
 target-version = "py312"
-# Los notebooks vienen de Colab y se revisan a mano; ruff cubre src/ y tests/.
-extend-exclude = ["notebooks"]
+# Los notebooks (y los entregables) vienen de Colab y se revisan a mano; ruff cubre src/ y tests/.
+extend-exclude = ["notebooks", "entregables", "docs/investigacion/scripts-exodia"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["."]  # para importar experimentos/ desde los tests
