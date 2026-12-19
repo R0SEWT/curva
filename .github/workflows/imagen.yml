@@ -2,7 +2,8 @@
 # ghcr.io/r0sewt/curva con dos etiquetas: sha-<commit> (fija, la que usa Azure Container Apps) y latest.
 # Nada se construye ni se baja en la laptop. Ver despliegue/README.md, seccion "Azure Container Apps".
 #
-# Se dispara a mano (Actions -> Imagen -> Run workflow) y al hacer push a la rama del despliegue; no en cada PR.
+# Se dispara a mano (Actions -> Imagen -> Run workflow) y en cada push a main que toque la app, el paquete o el
+# despliegue; no en cada PR. Container Apps usa la etiqueta sha-<commit>: una imagen nueva no se publica sola.
 #
 # El paquete de ghcr.io quedo publico al publicarse (se comprobo bajando su manifiesto sin credenciales): Azure
 # Container Apps lo baja sin guardar ningun token.
@@ -11,7 +12,16 @@ name: Imagen
 on:
   workflow_dispatch:
   push:
-    branches: [feature/despliegue-aca]
+    branches: [main]
+    paths:
+      - "app/**"
+      - "src/**"
+      - "despliegue/**"
+      - "Dockerfile"
+      - ".dockerignore"
+      - "pyproject.toml"
+      - "uv.lock"
+      - ".github/workflows/imagen.yml"
 
 permissions:
   contents: read
