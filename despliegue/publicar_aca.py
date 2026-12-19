@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Publica Curva en Azure Container Apps (plan Consumption) con la imagen ya construida en ``ghcr.io/r0sewt/curva``.
 
-La imagen la construye GitHub Actions (``.github/workflows/imagen.yml``) en cada push a la rama del despliegue: en la
+La imagen la construye GitHub Actions (``.github/workflows/imagen.yml``) en cada push a main que toque la app: en la
 laptop no se construye ni se baja nada. Container Apps la baja de ghcr.io sin credenciales (el paquete es público) y
 la app se apaga sola (cero réplicas) cuando nadie la usa; la primera visita la vuelve a prender. Desde la raíz del
 repo, con ``az login`` hecho con la cuenta UPC (no hace falta que sea la suscripción por defecto del CLI):
