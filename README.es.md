@@ -403,5 +403,6 @@ conservan los términos de su fuente (ver [Datos](#datos)). Para citar Curva: [`
 ## Autor y contexto
 
 Hecho por [Rody Vilchez](https://rosewt.dev) ([@R0SEWT](https://github.com/R0SEWT)). Curva empezó como proyecto del
-curso *Metodología para Data Science* (UPC, 1ACC0240, ciclo 2026-2). El repositorio y el paquete de Python conservan
-el nombre del primer caso de estudio, `tetouan-power-forecast`.
+curso *Metodología para Data Science* (UPC, 1ACC0240, ciclo 2026-2). El paquete de Python conserva el nombre del primer
+caso de estudio, `tetouan-power-forecast`. Hay un resumen del proyecto, en inglés, en
+[rosewt.dev/projects/curva](https://rosewt.dev/projects/curva/).

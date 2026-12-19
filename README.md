@@ -152,8 +152,8 @@ IGP and NOAA, and supply-quality records from Osinergmin. Sources and their term
 | [`paper/`](paper/) | The short paper (Quarto) and the full technical report |
 | [`docs/`](docs/) | Method, audits, data notes and product decisions |
 
-The documentation, the notebooks and the app are in Spanish. The repository and the Python package keep the name of
-the first case study, `tetouan-power-forecast`.
+The documentation, the notebooks and the app are in Spanish. The Python package keeps the name of the first
+case study, `tetouan-power-forecast`.
 
 ## License
 
@@ -164,4 +164,5 @@ terms of its source. To cite Curva, use [`CITATION.cff`](CITATION.cff).
 ## Author
 
 Built by [Rody Vilchez](https://rosewt.dev) ([@R0SEWT](https://github.com/R0SEWT)). Curva started as a course project
-at UPC (Lima, term 2026-2).
+at UPC (Lima, term 2026-2). A one-page case study is at
+[rosewt.dev/projects/curva](https://rosewt.dev/projects/curva/).
