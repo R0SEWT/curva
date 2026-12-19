@@ -24,7 +24,7 @@ apagada no cobra nada, y la primera visita la prende en 21-23 s. Pública, como 
 en <https://curva.rosewt.dev> (ver [Netlify](#netlify-curvarosewtdev-la-web-en-el-cdn-la-api-en-container-apps)).
 
 ```text
-push a feature/despliegue-aca ──GitHub Actions (~1.5 min)──▶ ghcr.io/r0sewt/curva:sha-<commit>  (público, 331 MB)
+push a main ────────────────GitHub Actions (~1.5 min)──▶ ghcr.io/r0sewt/curva:sha-<commit>  (público, 331 MB)
                                                                    │ Container Apps la baja al prender una réplica
 dataset rosewt/curva-datos ──descarga al arrancar (7 s)──▶ app curva (1 vCPU, 2 GiB, 0 o 1 réplica) ──▶ /salud, la web
 ```
@@ -39,7 +39,7 @@ dataset rosewt/curva-datos ──descarga al arrancar (7 s)──▶ app curva (
 | Imagen | `ghcr.io/r0sewt/curva` | Paquete **público** de GitHub: Container Apps la baja sin credenciales. 331 MB comprimida (14 capas), 908 MB en disco. Etiquetas `sha-<commit>` y `latest`. |
 
 - **La imagen se construye en GitHub, no en la laptop:** [`.github/workflows/imagen.yml`](../.github/workflows/imagen.yml)
-  construye el `Dockerfile` en cada push a `feature/despliegue-aca` (y a mano desde Actions → «Imagen» → «Run
+  construye el `Dockerfile` en cada push a `main` que toque la app, el paquete o el despliegue (y a mano desde Actions → «Imagen» → «Run
   workflow»; no en cada PR) y la publica con la etiqueta del commit y `latest`. El resumen del job trae el tamaño.
   El paquete quedó público al publicarse (se comprobó bajando el manifiesto y una capa sin credenciales), así que no
   hay ningún token guardado en Azure. Si algún día deja de serlo, el script lo detecta antes de tocar la app.
@@ -96,7 +96,7 @@ python despliegue/publicar_aca.py --borrar                 # borra curva-aca-rg 
 python despliegue/humo.py https://curva.jollyocean-4175cf43.brazilsouth.azurecontainerapps.io   # prueba de humo
 ```
 
-- **Actualizar a una imagen nueva:** push del commit a `feature/despliegue-aca`, esperar el workflow «Imagen» (~1.5
+- **Actualizar a una imagen nueva:** llevar el commit a `main` (o disparar «Imagen» a mano), esperar el workflow «Imagen» (~1.5
   min) y `python despliegue/publicar_aca.py --imagen sha-<7 primeros caracteres del commit>`. El script comprueba que
   la etiqueta exista en ghcr.io, crea la revisión nueva, la prende (prueba de humo) y confirma que la que tiene el
   tráfico es la nueva. `--imagen latest` se fija al digest de ese momento: con una etiqueta que se mueve, cada
