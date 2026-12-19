@@ -13,16 +13,20 @@
 <p>
   <img alt="Python" src="https://img.shields.io/badge/Python-3.12-3776AB?style=for-the-badge&logo=python&logoColor=white">
   <img alt="FastAPI" src="https://img.shields.io/badge/FastAPI-API-009688?style=for-the-badge&logo=fastapi&logoColor=white">
-  <img alt="CI" src="https://img.shields.io/github/actions/workflow/status/R0SEWT/tetouan-power-forecast/ci.yml?branch=develop&style=for-the-badge&label=ruff%20%2B%20pytest">
+  <img alt="CI" src="https://img.shields.io/github/actions/workflow/status/R0SEWT/tetouan-power-forecast/ci.yml?branch=main&style=for-the-badge&label=ruff%20%2B%20pytest">
 </p>
 
 <p>
+  <a href="https://curva.rosewt.dev"><b>Abrir la app</b></a> ·
+  <a href="paper/quarto/"><b>Short paper</b></a> ·
   <a href="#levantarla">Levantarla</a> ·
   <a href="#resultados">Resultados</a> ·
   <a href="#documentacion">Documentación</a> ·
   <a href="#investigacion">La investigación detrás</a> ·
   <a href="#contexto">Contexto académico</a>
 </p>
+
+<p><sub>La primera carga puede tardar unos 25 s: la API se apaga sola cuando nadie la usa.</sub></p>
 
 </div>
 
@@ -72,9 +76,9 @@ app/levantar.sh
 
 `app/levantar.sh` usa el modelo real si encuentra los datos y, si no, el de prueba. La API también sirve la web en
 http://localhost:8000/. Con Docker: `docker build -t curva .` y `docker run --rm -p 7860:7860 curva` (con el modelo
-real, montando los datos o bajándolos de un dataset del Hub: ver el [`Dockerfile`](Dockerfile)). Para publicarla en
-Hugging Face Spaces (un dataset privado con el paquete de datos de 68 MB y un Space Docker), ver
-[`despliegue/README.md`](despliegue/README.md).
+real, montando los datos o bajándolos de un dataset del Hub: ver el [`Dockerfile`](Dockerfile)). La versión pública,
+<https://curva.rosewt.dev>, es la web en Netlify y la API en Azure Container Apps; cómo se publica (y las recetas para
+App Service y Hugging Face Spaces) está en [`despliegue/README.md`](despliegue/README.md).
 
 <p align="right">(<a href="#inicio">volver arriba</a>)</p>
 
@@ -84,8 +88,8 @@ Hugging Face Spaces (un dataset privado con el paquete de datos de 68 MB y un Sp
 
 | | Cifra | Dónde está |
 |---|---|---|
-| **El modelo de la app, prueba de 2026, a 24 h** | Error medio de **71.9 MW** en el Centro (27.9 en el Norte y 44.6 en el Sur); el Random Forest, 78.1 MW en el Centro | [`docs/app-hcd.md`](docs/app-hcd.md), iteración 4; [notebook 04](notebooks/04_sein_modelos_fundacionales.ipynb) |
-| **Frente a la mejor referencia ingenua, 2026, a 1 h** | Le gana en las tres áreas: **52 %** menos error en el Norte, **58 %** en el Centro y **29 %** en el Sur | [notebook 03](notebooks/03_sein_prueba_2026.ipynb) |
+| **Frente a la mejor de tres referencias ingenuas, prueba de 2026, a 1 h** | Modelo elegido solo con 2025; en 2026 le gana en las tres áreas: **52 %** menos error en el Norte, **58 %** en el Centro y **29 %** en el Sur | [notebook 03](notebooks/03_sein_prueba_2026.ipynb) |
+| **El modelo de la app, 2026, a 24 h** | Error medio de **71.9 MW** en el Centro (27.9 en el Norte y 44.6 en el Sur); el Random Forest, 78.1 MW en el Centro. Es la combinación de un Chronos-2 ajustado y un XGBoost híbrido, elegida después de la prueba: no es una prueba intacta (paper, limitación 6) | [`docs/app-hcd.md`](docs/app-hcd.md), iteración 4; [notebook 04](notebooks/04_sein_modelos_fundacionales.ipynb) |
 | **¿El rango cumple lo que promete?** | Prueba de 2026, a 24 h: el rango del 90 % cubrió el **91.1 / 89.6 / 91.8 %** (Centro / Norte / Sur). En el tramo reconstruido (23 de octubre → 12 de noviembre), el del 80 % cubrió **73.2 %** en el Centro y **74.3 %** en el Norte: queda corto, y la app lo dice. Reconstruido es calculado después de conocerse el real, con los datos que habría tenido ese día; en vivo, desde el 13 de noviembre, cada pronóstico se emite antes de que exista su real | [`docs/app-hcd.md`](docs/app-hcd.md), iteraciones 4 y 8 |
 | **Validación externa, Ceuta** | Sin haber visto un verano: **2.31 %** de MAPE frente a **4.62 %** de la mejor de las tres referencias; pero en el reanálisis el delta semanal le gana al modelo los cinco veranos (**2.06** frente a **2.33 %**) | [`docs/historico.md`](docs/historico.md); [protocolo del reanálisis](docs/protocolo-reanalisis-tb1.md) |
 | **Usabilidad medida** | Fijar otra hora y otro día (T1): **15 → 6 acciones**; peso de «Ahora» **78 → 44 KB**; 0 infracciones de axe | [`docs/auditoria/plan.md`](docs/auditoria/plan.md) |
@@ -200,7 +204,7 @@ es un resultado y se reporta con su intervalo.
 | **1 · Tetuán** | Negocio, datos y preparación ([`01_datos_preparacion`](notebooks/01_datos_preparacion.ipynb)); modelado y evaluación ([`02_modelado_evaluacion`](notebooks/02_modelado_evaluacion.ipynb)); [estado del arte](docs/estado-del-arte.md) | Le gana a la mejor de las tres referencias ingenuas en los 24 meses-zona del origen móvil; en la prueba de noviembre y diciembre, el error queda entre 41 y 56 % por debajo de ella. En el reanálisis, frente al promedio de los deltas diario y semanal, gana en la Zona 1 (3.8 %) y pierde en las Zonas 2 y 3 (−3.9 y −16.5 %) ([protocolo](docs/protocolo-reanalisis-tb1.md); paper, §5.1) | — |
 | **2 · Ceuta** | Validación externa ([`experimentos/ceuta`](experimentos/ceuta/), [`docs/historico.md`](docs/historico.md)) | El objetivo en razón gana en los 25 pares de verano e historia; sin haber visto un verano, 2.31 % de MAPE frente a 4.62 % de la mejor de las tres referencias. En el reanálisis, el delta semanal le gana al modelo sin verano los cinco veranos (2.06 frente a 2.33 %; paper, §5.2) | — |
 | **3 · SEIN** | Ingesta del COES y de las exógenas (notebooks [`00_medallon_coes`](notebooks/00_medallon_coes.ipynb) y [`00c_exogenas`](notebooks/00c_exogenas.ipynb)); comprensión y preparación ([`01_sein_datos_preparacion`](notebooks/01_sein_datos_preparacion.ipynb)); línea base de 2025 ([`experimentos/sein`](experimentos/sein/)); modelado y evaluación en 2025 ([`02_sein_modelado_evaluacion`](notebooks/02_sein_modelado_evaluacion.ipynb)); prueba de 2026 ([`03_sein_prueba_2026`](notebooks/03_sein_prueba_2026.ipynb)); modelos fundacionales y modelo híbrido ([`04_sein_modelos_fundacionales`](notebooks/04_sein_modelos_fundacionales.ipynb), scripts en [`experimentos/fundacionales`](experimentos/fundacionales/)); explicabilidad con SHAP, privacidad y seguridad del modelo de la app ([`05_sein_explicabilidad`](notebooks/05_sein_explicabilidad.ipynb)); [tablas de referencia](docs/peru/tablas.md); base de la app | En 2026, con El Niño extraordinario, el modelo fijo le gana a la mejor referencia en las tres áreas y los dos horizontes (a 1 h, 52 % en el Norte, 58 % en el Centro y 29 % en el Sur); reentrenar cada semana y las exógenas aportan como mucho alrededor de 1 %, y a 24 h el clima empeora el pronóstico. Extensión (notebook 04): combinar un Chronos-2 ajustado con feriados y un XGBoost que usa el pronóstico de un modelo fundacional baja el error del Random Forest en las tres áreas y los dos horizontes (Centro a 24 h: de 86.1 a 75.2 MW en 2025 y de 78.1 a 71.9 en 2026). Explicabilidad (notebook 05): el modelo de la app pronostica con la demanda reciente y el calendario, y su peor error de 2026 es el feriado del lunes 29 de junio La comparación justa con la Programación Diaria del COES (trabajo futuro; ver la [conciliación](docs/conciliacion-demanda-coes.md)) |
-| **App** | Frontend propio y backend FastAPI que ejecutan el XGBoost global sobre las capas reales: pronóstico a 1 h y 24 h, escenarios, sensibilidad y diagnóstico ([`pronosticador_real.py`](app/backend/pronosticador_real.py)); publicada en <https://curva.rosewt.dev> ([`despliegue/`](despliegue/README.md)) | En 2026, a 1 h, el mismo error que el XGBoost del notebook 03 | — |
+| **App** | Frontend propio y backend FastAPI que ejecutan el modelo combinado (Chronos-2 ajustado + XGBoost híbrido; sin sus archivos, el XGBoost global) sobre las capas reales: pronóstico a 1 h y 24 h, escenarios, sensibilidad y diagnóstico ([`pronosticador_real.py`](app/backend/pronosticador_real.py)); publicada en <https://curva.rosewt.dev> ([`despliegue/`](despliegue/README.md)) | En 2026, a 1 h, el mismo error que el XGBoost del notebook 03 | — |
 | **Paper** | El short paper en estilo IEEE ([`paper/quarto/`](paper/quarto/)) y el informe técnico completo ([`paper/paper.md`](paper/paper.md)) | Los tres actos con los resultados de 2026 | — |
 
 <p align="right">(<a href="#inicio">volver arriba</a>)</p>
@@ -225,8 +229,9 @@ eventos del COES                         ▼
                         app: backend FastAPI que ejecuta el modelo + frontend web para el celular
 ```
 
-Lo pesado se baja y se procesa en Colab; las capas viven en el Drive. La demo final corre en una máquina propia con
-GPU, detrás de Tailscale.
+Lo pesado se baja y se procesa en Colab; las capas viven en el Drive. La app publicada corre en Azure Container Apps
+(la API) y Netlify (la web), con los datos en un dataset del Hub de Hugging Face: ver
+[`despliegue/README.md`](despliegue/README.md).
 
 <p align="right">(<a href="#inicio">volver arriba</a>)</p>
 
@@ -265,7 +270,7 @@ uv run tetouan all      # las capas de Tetuán en data/ (las del SEIN, mejor en 
 uv run python -m tetouan_power_forecast.pipeline_sein --raiz data   # los datasets del SEIN desde las capas silver, con su procedencia
 ```
 
-**La app.** Sirve el XGBoost global del notebook 02, que empató con el Random Forest en 2025 y en 2026 y pesa
+**La app.** Sirve el modelo combinado del notebook 04 (Chronos-2 ajustado + XGBoost híbrido) cuando encuentra sus archivos y, si no, el XGBoost global del notebook 02, que empató con el Random Forest en 2025 y en 2026 y pesa
 unos 130 MB en vez de 1 GB. Necesita las capas silver del SEIN en `data/` (o donde apunte `TETOUAN_DATA`). Los
 modelos se entrenan una vez (unos 4 minutos en una laptop) y quedan en `data/modelos/sein/app/`:
 

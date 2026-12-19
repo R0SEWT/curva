@@ -1,0 +1,2 @@
+# Que la barra de lenguajes de GitHub muestre el código (Python, JavaScript) y no los notebooks
+*.ipynb linguist-documentation
