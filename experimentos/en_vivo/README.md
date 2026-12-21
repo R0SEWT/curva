@@ -40,7 +40,69 @@ se emitió, no pide nada al COES, no carga el modelo y no agrega filas. Mide su 
 Códigos de salida: `0` listo; `75` el COES todavía no publica el anexo de ayer, u otra corrida está en curso
 (reintentar más tarde); `3` un anexo no pasa las validaciones (no se emite nada: hay que mirarlo); `1` otro error.
 
-### Programarlo (no está instalado: lo decide el dueño)
+## En GitHub Actions (la que corre)
+
+La corrida diaria no depende de una máquina prendida: la corre el workflow programado
+[`.github/workflows/en-vivo.yml`](../../.github/workflows/en-vivo.yml) («En vivo») cada 30 minutos de 09:07 a 17:37
+en hora de Lima (`7,37 14-22 * * *` en UTC; Perú no cambia de hora). Antes corría en el cron de la Lenovo, y el
+20 de diciembre de 2026, con la laptop suspendida, no hubo pronóstico. El repo es público: los minutos no cuestan.
+
+Cada corrida empieza en una máquina vacía (Ubuntu, 4 vCPU, 16 GB) y tarda unos 2 minutos:
+
+1. Instala Python 3.13, torch 2.14.0 para CPU y [`requisitos.txt`](requisitos.txt): las versiones exactas del venv de
+   la Lenovo (con la caché de uv, segundos).
+2. Trae los pesos de Chronos-2 ajustado (478 MB) de la caché de Actions; la primera vez, del dataset privado.
+3. `despliegue/estado_vivo.py bajar rosewt` baja el estado del dataset **privado** `rosewt/curva-vivo` (~120 MB):
+
+   | Qué | Para qué |
+   |---|---|
+   | `coes/silver/demanda_areas.parquet` | La historia: el contexto de 2048 periodos y la validación del empalme |
+   | `coes/silver/demanda_areas_en_vivo.parquet`, `coes/bronze/ieod_diario/` | La demanda en vivo, los anexos y `procedencia.jsonl` (de ahí salen las correcciones del COES) |
+   | `reportes/sein/en_vivo/` (los tres parquet, `corridas.jsonl`, `diario.log`) | El registro, que solo crece, y la bitácora |
+   | `reportes/sein/fundacionales/chronos2ftcal_c2048.parquet` | Los errores del base desde 2025, para `+calor` |
+   | `exogenas/bronze/open_meteo_previous_runs/`, `exogenas/silver/temperatura_areas.parquet` | La temperatura pronosticada y su ajuste a ERA5 |
+
+4. Corre `diario.sh`, igual que en la Lenovo: si el anexo de ayer todavía no sale, termina con 75 en segundos; si ya
+   se emitió todo, no pide nada al COES ni carga el modelo.
+5. `estado_vivo.py subir` guarda en el dataset privado lo que cambió (también si la corrida falló: lo bajado del COES y
+   la línea de `corridas.jsonl` no se pierden). **Solo si eso salió bien**, `despliegue/actualizar_hf.py` copia los
+   tres archivos del registro al dataset público `rosewt/curva-datos`, que la app relee cada 15 minutos.
+
+El token es el secreto del repo `HF_TOKEN` (de grano fino, de la cuenta personal, con escritura solo en esos dos
+datasets). Las corridas programadas solo trabajan con la variable del repo `EN_VIVO_ACTIVO=true`; una a mano
+(Actions → «En vivo» → «Run workflow») con `subir` sin marcar es una prueba completa que no escribe nada. Cómo se
+pasó de la Lenovo a GitHub y cómo volver: [`despliegue/README.md`](../../despliegue/README.md#el-paso-de-la-lenovo-a-github-una-vez).
+
+**Las etiquetas siguen siendo honestas.** El `tipo` de cada fila se calcula con su `emitido_en`, el sello UTC del
+momento en que la corrida la emite (el reloj del runner está sincronizado). Que GitHub atrase una corrida programada,
+cosa que pasa en las horas de carga, solo puede mover filas de `ex_ante_estricto` a `en_vivo` o a `reconstruido`,
+nunca al revés. Si el estado no se pudo guardar, esas filas no existen para nadie: la próxima corrida las emite de
+nuevo con su propio sello y su propio `tipo`. Como el registro público se escribe recién después del estado, la web
+nunca muestra una fila que luego cambie. `subir` parte del commit que se bajó: si el dataset privado avanzó entretanto,
+falla en vez de pisarlo y no se publica nada. El `concurrency` del workflow impide que dos corridas se crucen. `version_codigo` es el
+commit de `main` que corrió.
+
+**Verificado (21 de diciembre de 2026).**
+
+- Desde los runners de GitHub responden el portal del COES (el listado del 19-dic en 3 peticiones, 7 s) y Open-Meteo.
+- Ensayo en el propio workflow (un push de prueba, sin escribir nada): con el estado bajado de `curva-vivo` se deshizo
+  la corrida de las 02:18 de la Lenovo (el anexo del 19, la demanda en vivo de ese día y sus 864 filas) y se volvió a
+  correr. Salieron las mismas 864 filas (base, `+rango` y `+calor`), con los mismos `tipo` y `datos_sha256`, y una
+  diferencia máxima de 0.001 MW en `pred`, `q10` y `q90` (redondeo de punto flotante entre procesadores). Chronos-2
+  tardó 39 s con las 150 series y la corrida entera 63 s, lo mismo que en la Lenovo. El job completo duró 1 min 50 s,
+  con los pesos bajados del Hub; desde ahí vienen de la caché de Actions.
+
+**Riesgos que quedan.** GitHub puede atrasar varios minutos una corrida programada o, en raros casos de carga, saltarla:
+hay 18 intentos al día. Apaga los workflows programados de un repo público tras 60 días sin actividad; el último paso
+de cada corrida lo vuelve a habilitar (si igual se apagara, se prende en Actions → «En vivo»). Open-Meteo podría
+limitar las IP compartidas de GitHub: `+calor` sigue con lo ya guardado y, si no le alcanza, reintenta en la próxima
+corrida. La copia de las capas al Drive (`subir_drive.sh` en la Lenovo) ya no corre: la copia del estado, con su
+historia commit por commit, es el dataset privado.
+
+### En una máquina propia (cron o systemd)
+
+Es como corría en la Lenovo, y el plan B: con `EN_VIVO_ACTIVO` en `false` y el estado bajado a la carpeta de datos
+(ver `despliegue/README.md`). Nunca las dos a la vez: el registro solo crece en un lugar.
 
 Con cron, cada 30 minutos de 09:00 a 17:30 en hora de Lima. Las corridas antes de la publicación salen con 75 y
 cuestan tres listados del portal (unos 30 kB); después de la primera que funciona, el resto del día no hace nada:
@@ -155,7 +217,8 @@ emitido; su primer tramo también sería reconstruido.
   puede tener huecos y no se interpola.
 - No se compara el SEIN del anexo con el total del tiempo real del portal (debería quedar 50 a 130 MW por debajo).
 - Los días no laborables que decreta el gobierno sobre la marcha no están en `holidays`.
-- No hay alerta si el portal deja de responder: solo el código de salida y el log.
+- Una corrida con código 3 (anexo inválido) o 1 (error) queda en rojo en Actions y GitHub avisa por correo. Si el COES
+  no publica en todo el día (75 hasta las 17:37), no hay aviso: solo el resumen de cada corrida.
 
 ## Archivo de publicaciones del COES
 
