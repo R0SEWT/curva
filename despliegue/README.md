@@ -528,6 +528,7 @@ dataset USUARIO/curva-datos (68 MB) ──descarga al arrancar──▶ Space US
 | [`arranque.py`](arranque.py) | El `CMD` del contenedor: baja el dataset, lo verifica y levanta la API. Recarga el registro en vivo cada 15 min. |
 | [`publicar_hf.py`](publicar_hf.py) | Crea (si faltan) el dataset y el Space, sube datos y código, configura y espera a «Running». |
 | [`actualizar_hf.py`](actualizar_hf.py) | Sube al dataset solo el registro en vivo que cambió (para después de la corrida diaria). |
+| [`estado_vivo.py`](estado_vivo.py) | Baja y sube el estado de la corrida diaria (dataset privado `curva-vivo`), para correrla en GitHub Actions. |
 | [`cuenta.py`](cuenta.py) | Lee el token solo de `HF_TOKEN` y se niega a publicar con cuentas de trabajo del CIP. |
 | [`../Dockerfile`](../Dockerfile) | La imagen: Python 3.13, las versiones exactas de `uv.lock`, usuario con uid 1000, puerto 7860. |
 
@@ -600,22 +601,80 @@ https://USUARIO-curva.hf.space/salud`).
 
 ## Actualización diaria
 
-La corrida diaria en vivo (`experimentos/en_vivo/diario.sh`, en el cron) reescribe el registro en
-`reportes/sein/en_vivo/`. `actualizar_hf.py` sube al dataset solo los archivos de ese registro que cambiaron desde la
-última subida (guarda sus sha256 en `~/.cache/curva-hf/`; si nada cambió, no usa la red). El Space vuelve a pedirlos
-cada 15 minutos (`TPF_RECARGA_MIN`) y la API los relee sin reiniciar: la corrida de las 10:00 se ve en la app antes de
-las 10:20. `--reiniciar` además reinicia el Space (si se apagó la recarga con `TPF_RECARGA_MIN=0`).
+La corrida diaria en vivo (`experimentos/en_vivo/diario.sh`) reescribe el registro en `reportes/sein/en_vivo/`.
+`actualizar_hf.py` sube al dataset de la app solo los archivos de ese registro que cambiaron (compara sus sha256 con
+los de la última subida y, si nada cambió, no usa la red; el Hub tampoco crea un commit vacío). La app vuelve a
+pedirlos cada 15 minutos (`TPF_RECARGA_MIN`) y la API los relee sin reiniciar: la corrida de las 10:00 se ve en la app
+antes de las 10:20. `--reiniciar` además reinicia el Space (si se apagó la recarga con `TPF_RECARGA_MIN=0`).
 
-**No está instalado en el cron.** Para sumarlo después de la copia al Drive, en la misma línea del cron (con el
-Python de `~/.cache/tpf-vivo/venv`, que ya trae `huggingface_hub`; el token se lee de donde lo tengas guardado, aquí
-de una variable universal de fish):
+### Dónde corre: GitHub Actions, no la laptop
 
-```cron
-*/30 9-17 * * * /home/rody/Code/lab/courses/tpf-vivo/experimentos/en_vivo/diario.sh >> /home/rody/Code/lab/courses/tetouan-power-forecast/data/reportes/sein/en_vivo/cron.log 2>&1 && { /home/rody/.cache/tpf-vivo/subir_drive.sh >> /home/rody/Code/lab/courses/tetouan-power-forecast/data/reportes/sein/en_vivo/cron.log 2>&1; HF_TOKEN="$(fish -c 'echo -n $HF_ROSEWT')" /home/rody/.cache/tpf-vivo/venv/bin/python /home/rody/Code/lab/courses/tpf-vivo/despliegue/actualizar_hf.py rosewt >> /home/rody/Code/lab/courses/tetouan-power-forecast/data/reportes/sein/en_vivo/cron.log 2>&1; }
+Antes corría en el cron de la Lenovo, y si la laptop se suspendía ese día no había pronóstico en vivo (pasó el 20 de
+diciembre de 2026). Ahora la corre el workflow programado
+[`.github/workflows/en-vivo.yml`](../.github/workflows/en-vivo.yml) («En vivo»), cada 30 minutos de 09:07 a 17:37 en
+hora de Lima. El repo es público, así que los minutos de Actions no cuestan. El detalle (qué baja, cuánto tarda,
+cómo se mantienen honestas las etiquetas) está en
+[`experimentos/en_vivo/README.md`](../experimentos/en_vivo/README.md#en-github-actions-la-que-corre).
+
+```text
+cada 30 min (09:07-17:37 Lima)                         dataset PRIVADO rosewt/curva-vivo
+  ├─ estado_vivo.py bajar  ◀──── estado (~120 MB) ──── │ demanda en vivo, anexos del COES, registro, corridas,
+  │                        ◀──── pesos (478 MB; nunca en la caché de Actions, que leen los PR)
+  ├─ diario.sh  (COES → Chronos-2 en CPU → evaluación)
+  ├─ estado_vivo.py subir  ─────── lo que cambió ────▶ │ temperatura pronosticada, pesos de Chronos-2 ajustado
+  └─ actualizar_hf.py      ─── solo el registro ─────▶ dataset PÚBLICO rosewt/curva-datos ──▶ la app (cada 15 min)
 ```
 
-(El script tiene que estar en `tpf-vivo`, así que esto va después de fusionar este cambio y actualizar esa copia.)
-Escribe una línea por corrida en el log (`INFO hf: ...` o `ERROR hf: ...`), como la copia al Drive.
+| Qué | Dónde | Detalle |
+|---|---|---|
+| El estado de la corrida | dataset **privado** `rosewt/curva-vivo` | Lo que la Lenovo tenía en el disco (ver `ESTADO` en [`estado_vivo.py`](estado_vivo.py)) y los pesos (`pesos/chronos2ftcal/finetuned-ckpt/`). No va en `curva-datos`: la app baja ese dataset entero en cada arranque en frío. |
+| El token | secreto del repo `HF_TOKEN` | Un token **de grano fino** de la cuenta personal `rosewt`, con escritura solo en `rosewt/curva-datos` y `rosewt/curva-vivo`. `cuenta.py` rechaza igual los de cuentas de trabajo y los de solo lectura. |
+| El interruptor | variable del repo `EN_VIVO_ACTIVO` | Las corridas programadas solo trabajan con `true`. Sirve para pasar de la Lenovo a GitHub sin que los dos escriban el registro a la vez. El workflow solo corre desde `main` y el token llega únicamente a los pasos que hablan con el Hub. |
+
+**Orden.** El registro se publica solo si `estado_vivo.py subir` terminó bien: la web nunca muestra una fila que la
+próxima corrida no conozca. `subir` parte del commit que se bajó (`parent_commit`): si el repo avanzó mientras tanto,
+falla en vez de pisarlo, aunque no tenga nada que subir. `bajar` y `subir` se niegan si el dataset es público. Dos
+corridas nunca se cruzan (`concurrency` del workflow).
+
+**Avisos.** Los códigos 0 y 75 («el COES todavía no publica») dejan la corrida en verde; 3 (un anexo no pasa las
+validaciones) y 1 (error) la dejan en rojo, y GitHub avisa por correo a quien tenga activadas las notificaciones de
+Actions. El resumen de cada corrida trae su línea de `corridas.jsonl`.
+
+### El paso de la Lenovo a GitHub (una vez)
+
+```bash
+# 1. En la Lenovo: apagar la línea del cron (comentarla) para que no escriba más el registro, y esperar a que no
+#    quede ninguna corrida en curso (este comando no debe mostrar nada)
+crontab -e
+pgrep -af "tetouan_power_forecast.en_vivo|actualizar_hf|subir_hf"
+# 2. En la Lenovo, con el token personal: crear el dataset privado y subir el estado y los pesos tal como están
+#    (desde un clon de main: la copia tpf-vivo está en otra rama)
+git clone --depth 1 https://github.com/R0SEWT/curva /tmp/curva-main && cd /tmp/curva-main
+HF_TOKEN="$(fish -c 'echo -n $HF_ROSEWT')" ~/.cache/tpf-vivo/venv/bin/python despliegue/estado_vivo.py sembrar rosewt \
+  --datos /home/rody/Code/lab/courses/tetouan-power-forecast/data
+# 3. En huggingface.co/settings/tokens: un token de grano fino con escritura en rosewt/curva-datos y rosewt/curva-vivo
+gh secret set HF_TOKEN -R R0SEWT/curva          # pega el token cuando lo pida
+# 4. Prender la corrida programada y probar una a mano
+gh variable set EN_VIVO_ACTIVO -R R0SEWT/curva --body true
+gh workflow run en-vivo.yml -R R0SEWT/curva -f subir=true
+```
+
+Una corrida a mano con `subir=false` (lo de por defecto) es una prueba: baja el estado, corre todo y no escribe nada.
+
+### Volver a la Lenovo (plan B)
+
+`gh variable set EN_VIVO_ACTIVO -R R0SEWT/curva --body false`, esperar a que no quede una corrida en curso
+(`gh run list -R R0SEWT/curva -w en-vivo.yml -s in_progress` vacío), bajar el estado a la carpeta de datos de la Lenovo
+(`estado_vivo.py bajar rosewt --datos ...`) y descomentar el cron. La línea del cron era:
+
+```cron
+CRON_TZ=America/Lima
+*/30 9-17 * * * /home/rody/Code/lab/courses/tpf-vivo/experimentos/en_vivo/diario.sh >> /home/rody/Code/lab/courses/tetouan-power-forecast/data/reportes/sein/en_vivo/cron.log 2>&1 && { /home/rody/.cache/tpf-vivo/subir_drive.sh >> /home/rody/Code/lab/courses/tetouan-power-forecast/data/reportes/sein/en_vivo/cron.log 2>&1; /home/rody/.cache/tpf-vivo/subir_hf.sh >> /home/rody/Code/lab/courses/tetouan-power-forecast/data/reportes/sein/en_vivo/cron.log 2>&1; }
+```
+
+(`subir_hf.sh` lee el token de la variable universal de fish `HF_ROSEWT` y corre `actualizar_hf.py rosewt`.) Para
+volver a GitHub después: apagar el cron y esperar a la corrida en curso, `estado_vivo.py subir rosewt --datos ...` desde la Lenovo (parte del commit
+que bajó) y recién entonces `EN_VIVO_ACTIVO=true`. Nunca los dos a la vez.
 
 ## Ver los logs, apagar, reiniciar
 

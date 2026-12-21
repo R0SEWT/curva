@@ -1,0 +1,127 @@
+# La corrida diaria en vivo (ingesta del COES → Chronos-2 → evaluación), fuera de la laptop.
+# Cada corrida empieza en una máquina vacía: baja el estado del dataset privado del Hub (despliegue/estado_vivo.py),
+# corre experimentos/en_vivo/diario.sh, guarda el estado y recién entonces copia el registro al dataset público de la
+# app. Ver experimentos/en_vivo/README.md («En GitHub Actions»).
+name: En vivo
+
+on:
+  schedule:
+    # Cada 30 minutos de 09:07 a 17:37 en Lima (UTC−5, sin horario de verano). El minuto 7/37 esquiva la cola de las
+    # horas en punto; GitHub puede atrasar una corrida programada varios minutos, y el registro guarda la hora real.
+    - cron: "7,37 14-22 * * *"
+  workflow_dispatch:
+    inputs:
+      subir:
+        description: "Guardar el estado y publicar el registro (si no, es una prueba que no escribe nada)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+# Nunca dos a la vez: hacen el papel del candado de la corrida. La que llega mientras otra corre, espera.
+concurrency:
+  group: en-vivo
+  cancel-in-progress: false
+
+jobs:
+  diario:
+    # Solo desde main (el token no sale a otras ramas). La programada solo corre con la variable del repo
+    # EN_VIVO_ACTIVO=true: así la corrida pasa de la Lenovo a GitHub en un momento elegido, nunca con las dos
+    # escribiendo el registro.
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || vars.EN_VIVO_ACTIVO == 'true')
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      TZ: America/Lima # las horas del log y de los mensajes, como en la Lenovo
+      HF_USUARIO: rosewt
+      SUBIR: ${{ vars.EN_VIVO_ACTIVO == 'true' && (github.event_name == 'schedule' || inputs.subir) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Instalar uv y Python 3.13
+        uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.13"
+          enable-cache: true
+          cache-dependency-glob: experimentos/en_vivo/requisitos.txt
+
+      - name: Entorno (torch para CPU y requisitos.txt, los de la Lenovo)
+        run: |
+          echo "TETOUAN_DATA=$RUNNER_TEMP/datos" >> "$GITHUB_ENV"
+          echo "TPF_VIVO_PYTHON=$RUNNER_TEMP/venv/bin/python" >> "$GITHUB_ENV"
+          uv venv "$RUNNER_TEMP/venv"
+          uv pip install --python "$RUNNER_TEMP/venv/bin/python" \
+            --index-url https://download.pytorch.org/whl/cpu "torch==2.14.0"
+          uv pip install --python "$RUNNER_TEMP/venv/bin/python" -r experimentos/en_vivo/requisitos.txt
+
+      # Estado y pesos, del dataset privado (~600 MB en unos 10 s). Los pesos no van a la caché de Actions: la pueden
+      # leer los workflows de cualquier PR, y así cada corrida usa los que estén en el Hub.
+      - name: Bajar el estado y los pesos
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: '"$TPF_VIVO_PYTHON" despliegue/estado_vivo.py bajar "$HF_USUARIO"'
+
+      # Sin el token: la corrida solo habla con el COES y con Open-Meteo
+      - name: Corrida diaria
+        id: diario
+        run: |
+          set +e
+          experimentos/en_vivo/diario.sh
+          codigo=$?
+          echo "codigo=$codigo" >> "$GITHUB_OUTPUT"
+          {
+            echo "### Corrida en vivo: código $codigo"
+            echo '```json'
+            tail -n 1 "$TETOUAN_DATA/reportes/sein/en_vivo/corridas.jsonl"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit 0
+
+      # También si la corrida falló: lo que ya se bajó del COES y la línea de corridas.jsonl no se pierden
+      - name: Guardar el estado
+        id: guardar
+        if: always() && steps.diario.outputs.codigo != '' && env.SUBIR == 'true'
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: '"$TPF_VIVO_PYTHON" despliegue/estado_vivo.py subir "$HF_USUARIO"'
+
+      # Solo si el estado quedó guardado: la web nunca muestra filas que la próxima corrida no conozca. Las huellas de
+      # lo subido son de esta máquina, así que manda los tres archivos; el Hub descarta los que no cambiaron y, si
+      # ninguno cambió, no crea commit.
+      - name: Publicar el registro en el dataset de la app
+        if: always() && steps.guardar.outcome == 'success'
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: '"$TPF_VIVO_PYTHON" despliegue/actualizar_hf.py "$HF_USUARIO" --estado "$RUNNER_TEMP/subido.json"'
+
+      - name: Prueba (no se escribió nada)
+        if: env.SUBIR != 'true'
+        run: '"$TPF_VIVO_PYTHON" despliegue/estado_vivo.py subir "$HF_USUARIO" --dry-run'
+
+      # 0 listo y 75 «el COES todavía no publica» son normales; 3 (anexo inválido) y 1 (error) marcan la corrida en
+      # rojo, y GitHub avisa por correo.
+      - name: Resultado
+        if: always() && steps.diario.outputs.codigo != ''
+        run: |
+          codigo=${{ steps.diario.outputs.codigo }}
+          if [ "$codigo" = 0 ] || [ "$codigo" = 75 ]; then exit 0; fi
+          echo "::error::diario.sh terminó con código $codigo (3: un anexo no pasa las validaciones; 1: error)"
+          exit 1
+
+  # GitHub apaga los workflows programados de un repo público tras 60 días sin actividad; esto lo vuelve a habilitar
+  # después de cada corrida programada. Va aparte para que solo este job, que no corre código del repo, tenga el
+  # permiso de tocar Actions. Si igual se apagara, se prende en Actions → «En vivo» → «Enable workflow».
+  mantener:
+    needs: diario
+    if: always() && github.event_name == 'schedule' && vars.EN_VIVO_ACTIVO == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - name: Mantener habilitado
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/en-vivo.yml/enable"
