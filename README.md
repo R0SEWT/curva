@@ -158,7 +158,7 @@ case study, `tetouan-power-forecast`.
 ## License
 
 Code under the [MIT License](LICENSE); documentation and figures under CC BY 4.0
-([`LICENSE-docs.md`](LICENSE-docs.md)). The paper's rights stay with its authors, and third-party data keeps the
+([`docs/LICENSE.md`](docs/LICENSE.md)). The paper's rights stay with its authors, and third-party data keeps the
 terms of its source. To cite Curva, use [`CITATION.cff`](CITATION.cff).
 
 ## Author
