@@ -14,6 +14,11 @@ function pintarFicha() {
   const cortes = r
     ? Object.entries(r.fechas_corte).map(([k, v]) => `<tr><td>${esc(CORTE[k] || k)}</td><td class="num mono">${esc(v)}</td></tr>`).join('')
     : '';
+  // «Ahora» usa el registro en vivo, con datos más nuevos que los del historial: se dicen los dos para no confundir
+  const vivo = typeof A !== 'undefined' && A.datos ? A.datos.get(A.area) : null;
+  const enVivo = vivo && vivo.modo === 'en_vivo'
+    ? ` «Ahora» usa el registro en vivo: <span class="mono">${esc(vivo.modelo_nombre)}</span>, con datos del COES hasta el ${esc(finTxt(vivo.datos_hasta).largo)}.`
+    : '';
   let nino = '';
   if (r) {
     const [y, m] = r.regimen_nino.mes.split('-').map(Number);
@@ -21,9 +26,9 @@ function pintarFicha() {
   }
   $('#fichaCuerpo').innerHTML = `
     <section><h3>Qué hace</h3><p>Pronostica la demanda eléctrica de las áreas Norte, Centro y Sur del SEIN cada 30 minutos, a 1 hora y a 24 horas, con su rango del 90 %. La compara con la referencia: la mejor de tres reglas sin modelo (el último dato, ayer o la semana pasada a la misma hora).</p></section>
-    <section><h3>Modelo</h3><p>Modelo <span class="mono">${esc(s ? nombreModelo() : '—')}</span>, datos <span class="mono">${esc(s ? s.version_datos : '—')}</span>.${prueba ? ' Es el modelo de prueba: persistencia, ciclo diario y ruido sobre series sintéticas. Sirve para probar la app; sus números no son resultados.' : ''}</p></section>
+    <section><h3>Modelo</h3><p>Historial y prueba de 2026: modelo <span class="mono">${esc(s ? nombreModelo() : '—')}</span>, datos <span class="mono">${esc(s ? s.version_datos : '—')}</span>.${enVivo}${prueba ? ' Es el modelo de prueba: persistencia, ciclo diario y ruido sobre series sintéticas. Sirve para probar la app; sus números no son resultados.' : ''}</p></section>
     <section><h3>El Niño Costero</h3><p>${esc(nino)}Cada variable entra con su rezago real de publicación.</p></section>
-    <section><h3>Fechas de corte</h3><table class="tabla"><tbody>${cortes}</tbody></table></section>
+    <section><h3>Fechas de corte del historial</h3><table class="tabla"><tbody>${cortes}</tbody></table></section>
     <section><h3>Fuentes y licencias</h3><ul>
       <li>COES: demanda por área (IEOD) y eventos. Sin licencia publicada.</li>
       <li>ERA5 de Copernicus, vía Open-Meteo: temperatura. CC BY 4.0.</li>
