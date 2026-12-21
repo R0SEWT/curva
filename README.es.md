@@ -258,23 +258,23 @@ archivo, busca la API en el puerto 8000.
 
 ## Reproducir la investigación
 
-**En Colab.** Cada notebook instala el paquete desde `develop` en su primera celda:
+**En Colab.** Cada notebook instala el paquete desde `main` en su primera celda:
 
 ```python
-!pip install -q git+https://github.com/R0SEWT/curva@develop
+!pip install -q git+https://github.com/R0SEWT/curva@main
 ```
 
 | Para | Notebook |
 |---|---|
-| Las capas de Tetuán | [`00_medallon`](https://colab.research.google.com/github/R0SEWT/curva/blob/develop/notebooks/00_medallon.ipynb) |
-| Las capas de Ceuta | [`00b_ceuta`](https://colab.research.google.com/github/R0SEWT/curva/blob/develop/notebooks/00b_ceuta.ipynb) |
-| La demanda por área del COES (unos 3,950 días) | [`00_medallon_coes`](https://colab.research.google.com/github/R0SEWT/curva/blob/develop/notebooks/00_medallon_coes.ipynb) |
-| Las exógenas del SEIN | [`00c_exogenas`](https://colab.research.google.com/github/R0SEWT/curva/blob/develop/notebooks/00c_exogenas.ipynb) |
-| Comprensión y preparación del SEIN | [`01_sein_datos_preparacion`](https://colab.research.google.com/github/R0SEWT/curva/blob/develop/notebooks/01_sein_datos_preparacion.ipynb) |
-| Modelado y evaluación del SEIN en 2025 (2 a 3 h) | [`02_sein_modelado_evaluacion`](https://colab.research.google.com/github/R0SEWT/curva/blob/develop/notebooks/02_sein_modelado_evaluacion.ipynb) |
-| La prueba de 2026 (unas 3 h; retoma desde la caché si se cae) | [`03_sein_prueba_2026`](https://colab.research.google.com/github/R0SEWT/curva/blob/develop/notebooks/03_sein_prueba_2026.ipynb) |
-| Modelos fundacionales y modelo híbrido (un minuto: solo evalúa pronósticos ya generados) | [`04_sein_modelos_fundacionales`](https://colab.research.google.com/github/R0SEWT/curva/blob/develop/notebooks/04_sein_modelos_fundacionales.ipynb) |
-| Explicabilidad (SHAP) del modelo de la app, privacidad y seguridad (unos minutos, sin GPU; necesita `shap` y `holidays`) | [`05_sein_explicabilidad`](https://colab.research.google.com/github/R0SEWT/curva/blob/develop/notebooks/05_sein_explicabilidad.ipynb) |
+| Las capas de Tetuán | [`00_medallon`](https://colab.research.google.com/github/R0SEWT/curva/blob/main/notebooks/00_medallon.ipynb) |
+| Las capas de Ceuta | [`00b_ceuta`](https://colab.research.google.com/github/R0SEWT/curva/blob/main/notebooks/00b_ceuta.ipynb) |
+| La demanda por área del COES (unos 3,950 días) | [`00_medallon_coes`](https://colab.research.google.com/github/R0SEWT/curva/blob/main/notebooks/00_medallon_coes.ipynb) |
+| Las exógenas del SEIN | [`00c_exogenas`](https://colab.research.google.com/github/R0SEWT/curva/blob/main/notebooks/00c_exogenas.ipynb) |
+| Comprensión y preparación del SEIN | [`01_sein_datos_preparacion`](https://colab.research.google.com/github/R0SEWT/curva/blob/main/notebooks/01_sein_datos_preparacion.ipynb) |
+| Modelado y evaluación del SEIN en 2025 (2 a 3 h) | [`02_sein_modelado_evaluacion`](https://colab.research.google.com/github/R0SEWT/curva/blob/main/notebooks/02_sein_modelado_evaluacion.ipynb) |
+| La prueba de 2026 (unas 3 h; retoma desde la caché si se cae) | [`03_sein_prueba_2026`](https://colab.research.google.com/github/R0SEWT/curva/blob/main/notebooks/03_sein_prueba_2026.ipynb) |
+| Modelos fundacionales y modelo híbrido (un minuto: solo evalúa pronósticos ya generados) | [`04_sein_modelos_fundacionales`](https://colab.research.google.com/github/R0SEWT/curva/blob/main/notebooks/04_sein_modelos_fundacionales.ipynb) |
+| Explicabilidad (SHAP) del modelo de la app, privacidad y seguridad (unos minutos, sin GPU; necesita `shap` y `holidays`) | [`05_sein_explicabilidad`](https://colab.research.google.com/github/R0SEWT/curva/blob/main/notebooks/05_sein_explicabilidad.ipynb) |
 
 Los notebooks de Tetuán ([`01_datos_preparacion`](notebooks/01_datos_preparacion.ipynb) y
 [`02_modelado_evaluacion`](notebooks/02_modelado_evaluacion.ipynb)) se abren igual desde `notebooks/`. Todos montan
@@ -395,7 +395,7 @@ uv run python -m tetouan_power_forecast.pipeline_sein --raiz data   # los datase
 ## Licencia
 
 El código, bajo la [licencia MIT](LICENSE); la documentación y las figuras, bajo CC BY 4.0
-([`LICENSE-docs.md`](LICENSE-docs.md)). Los derechos del paper son de sus autores, y los datos de terceros
+([`docs/LICENSE.md`](docs/LICENSE.md)). Los derechos del paper son de sus autores, y los datos de terceros
 conservan los términos de su fuente (ver [Datos](#datos)). Para citar Curva: [`CITATION.cff`](CITATION.cff).
 
 <a id="contexto"></a>

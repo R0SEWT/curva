@@ -33,7 +33,7 @@ Zona 2).
 ## En Colab
 
 ```python
-!git clone -q -b develop https://github.com/R0SEWT/curva
+!git clone -q -b main https://github.com/R0SEWT/curva
 %cd curva
 !pip install -q -e .
 
