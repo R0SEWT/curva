@@ -90,7 +90,7 @@ def test_subir_solo_manda_lo_que_cambio_y_parte_del_commit_bajado(tmp_path, hub,
     argumentos = ["subir", "rosewt", "--datos", str(datos)]
     assert estado_vivo.main(argumentos) == 1  # sin bajar antes no sabe desde qué commit parte
     estado_vivo.guardar_huellas(datos, COMMIT_A, estado_vivo.huellas_de(datos))  # lo que deja «bajar»
-    assert estado_vivo.main(argumentos) == 0 and hub["commits"] == []  # nada cambió: ni red
+    assert estado_vivo.main(argumentos) == 0 and hub["commits"] == []  # nada cambió: ningún commit
     r = en_vivo.rutas(datos)
     r.pronosticos.write_bytes(b"filas nuevas")
     r.corridas.write_bytes(b"otra linea")
@@ -102,11 +102,15 @@ def test_subir_solo_manda_lo_que_cambio_y_parte_del_commit_bajado(tmp_path, hub,
                                "reportes/sein/en_vivo/corridas.jsonl", "reportes/sein/en_vivo/pronosticos.parquet"]]
     assert estado_vivo.leer_huellas(datos)["commit"] == COMMIT_B
     assert estado_vivo.main(argumentos) == 0 and len(hub["commits"]) == 1  # ya al día
-    # Si alguien escribió en el repo después de bajar, no se pisa
+    # Si alguien escribió en el repo después de bajar, no se pisa, y tampoco se da por bueno sin cambios propios
     hub["sha"] = "c" * 40
+    assert estado_vivo.main(argumentos) == 1
     r.corridas.write_bytes(b"una mas")
     assert estado_vivo.main(argumentos) == 1 and len(hub["commits"]) == 1
-    assert "subir falló" in capsys.readouterr().err
+    assert "avanzó" in capsys.readouterr().err
+    # Un repo público con ese nombre: ni se baja ni se sube
+    hub["sha"], hub["privado"] = COMMIT_B, False
+    assert estado_vivo.main(argumentos) == 2 and len(hub["commits"]) == 1
 
 
 def test_sembrar_pide_los_pesos_y_el_registro(tmp_path, hub):

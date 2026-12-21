@@ -629,11 +629,12 @@ cada 30 min (09:07-17:37 Lima)                         dataset PRIVADO rosewt/cu
 |---|---|---|
 | El estado de la corrida | dataset **privado** `rosewt/curva-vivo` | Lo que la Lenovo tenía en el disco (ver `ESTADO` en [`estado_vivo.py`](estado_vivo.py)) y los pesos (`pesos/chronos2ftcal/finetuned-ckpt/`). No va en `curva-datos`: la app baja ese dataset entero en cada arranque en frío. |
 | El token | secreto del repo `HF_TOKEN` | Un token **de grano fino** de la cuenta personal `rosewt`, con escritura solo en `rosewt/curva-datos` y `rosewt/curva-vivo`. `cuenta.py` rechaza igual los de cuentas de trabajo y los de solo lectura. |
-| El interruptor | variable del repo `EN_VIVO_ACTIVO` | Las corridas programadas solo trabajan con `true`. Sirve para pasar de la Lenovo a GitHub sin que los dos escriban el registro a la vez. |
+| El interruptor | variable del repo `EN_VIVO_ACTIVO` | Las corridas programadas solo trabajan con `true`. Sirve para pasar de la Lenovo a GitHub sin que los dos escriban el registro a la vez. El workflow solo corre desde `main` y el token llega únicamente a los pasos que hablan con el Hub. |
 
-**Orden.** `estado_vivo.py subir` va antes que `actualizar_hf.py`: la web nunca muestra una fila que la próxima
-corrida no conozca. `subir` parte del commit que se bajó (`parent_commit`): si el repo avanzó mientras tanto, falla en
-vez de pisarlo. Dos corridas nunca se cruzan (`concurrency` del workflow).
+**Orden.** El registro se publica solo si `estado_vivo.py subir` terminó bien: la web nunca muestra una fila que la
+próxima corrida no conozca. `subir` parte del commit que se bajó (`parent_commit`): si el repo avanzó mientras tanto,
+falla en vez de pisarlo, aunque no tenga nada que subir. `bajar` y `subir` se niegan si el dataset es público. Dos
+corridas nunca se cruzan (`concurrency` del workflow).
 
 **Avisos.** Los códigos 0 y 75 («el COES todavía no publica») dejan la corrida en verde; 3 (un anexo no pasa las
 validaciones) y 1 (error) la dejan en rojo, y GitHub avisa por correo a quien tenga activadas las notificaciones de
@@ -642,8 +643,10 @@ Actions. El resumen de cada corrida trae su línea de `corridas.jsonl`.
 ### El paso de la Lenovo a GitHub (una vez)
 
 ```bash
-# 1. En la Lenovo: apagar la línea del cron (comentarla) para que no escriba más el registro
+# 1. En la Lenovo: apagar la línea del cron (comentarla) para que no escriba más el registro, y esperar a que no
+#    quede ninguna corrida en curso (este comando no debe mostrar nada)
 crontab -e
+pgrep -af "tetouan_power_forecast.en_vivo|actualizar_hf|subir_hf"
 # 2. En la Lenovo, con el token personal: crear el dataset privado y subir el estado y los pesos tal como están
 #    (desde un clon de main: la copia tpf-vivo está en otra rama)
 git clone --depth 1 https://github.com/R0SEWT/curva /tmp/curva-main && cd /tmp/curva-main
@@ -660,7 +663,8 @@ Una corrida a mano con `subir=false` (lo de por defecto) es una prueba: baja el 
 
 ### Volver a la Lenovo (plan B)
 
-`gh variable set EN_VIVO_ACTIVO -R R0SEWT/curva --body false`, bajar el estado a la carpeta de datos de la Lenovo
+`gh variable set EN_VIVO_ACTIVO -R R0SEWT/curva --body false`, esperar a que no quede una corrida en curso
+(`gh run list -R R0SEWT/curva -w en-vivo.yml -s in_progress` vacío), bajar el estado a la carpeta de datos de la Lenovo
 (`estado_vivo.py bajar rosewt --datos ...`) y descomentar el cron. La línea del cron era:
 
 ```cron
@@ -669,7 +673,7 @@ CRON_TZ=America/Lima
 ```
 
 (`subir_hf.sh` lee el token de la variable universal de fish `HF_ROSEWT` y corre `actualizar_hf.py rosewt`.) Para
-volver a GitHub después: apagar el cron, `estado_vivo.py subir rosewt --datos ...` desde la Lenovo (parte del commit
+volver a GitHub después: apagar el cron y esperar a la corrida en curso, `estado_vivo.py subir rosewt --datos ...` desde la Lenovo (parte del commit
 que bajó) y recién entonces `EN_VIVO_ACTIVO=true`. Nunca los dos a la vez.
 
 ## Ver los logs, apagar, reiniciar

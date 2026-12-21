@@ -113,6 +113,14 @@ def _api(usuario: str):
     return api
 
 
+def _privado(api, repo_id: str):
+    """La info del repo, solo si es privado: el estado (y los pesos) no se bajan ni se suben a un repo público."""
+    info = api.dataset_info(repo_id)
+    if not info.private:
+        raise ErrorCuenta(f"{repo_id} es público: el estado en vivo va en un repo privado.")
+    return info
+
+
 def bajar(usuario: str, repo: str, datos: Path, cache: Path, dry_run: bool) -> str:
     repo_id = f"{usuario}/{repo}"
     pesos = cache / PESOS
@@ -123,7 +131,7 @@ def bajar(usuario: str, repo: str, datos: Path, cache: Path, dry_run: bool) -> s
     from huggingface_hub import hf_hub_download, snapshot_download
 
     api = _api(usuario)
-    commit = api.dataset_info(repo_id).sha
+    commit = _privado(api, repo_id).sha
     datos.mkdir(parents=True, exist_ok=True)
     snapshot_download(repo_id=repo_id, repo_type="dataset", revision=commit, local_dir=datos,
                       allow_patterns=list(ESTADO), token=api.token)
@@ -143,14 +151,18 @@ def subir(usuario: str, repo: str, datos: Path, dry_run: bool) -> str:
     if not huellas.get("commit"):
         raise RuntimeError(f"No hay {HUELLAS} en {datos}: primero «bajar» (o «sembrar», si el repo es nuevo).")
     nuevos = cambiados(datos, huellas.get("archivos", {}))
-    if not nuevos:
-        return f"el estado ya está al día en {repo_id}"
     detalle = ", ".join(f"{Path(r).name} ({mb((datos / r).stat().st_size)})" for r in nuevos)
     if dry_run:
-        return f"Simulación: subiría a {repo_id}: {detalle}"
+        return f"Simulación: subiría a {repo_id}: {detalle}" if nuevos else f"Simulación: nada que subir a {repo_id}"
     from huggingface_hub import CommitOperationAdd
 
     api = _api(usuario)
+    actual = _privado(api, repo_id).sha
+    if actual != huellas["commit"]:  # aunque no haya nada que subir: lo de aquí ya no es el último estado
+        raise RuntimeError(f"{repo_id} avanzó desde que se bajó ({huellas['commit'][:8]} → {actual[:8]}): "
+                           "otra corrida u otra máquina escribió el estado. No se sube ni se publica nada.")
+    if not nuevos:
+        return f"el estado ya está al día en {repo_id}"
     operaciones = [CommitOperationAdd(path_in_repo=r, path_or_fileobj=str(datos / r)) for r in nuevos]
     ahora = datetime.now().astimezone().strftime("%Y-%m-%d %H:%M")
     # parent_commit: si el repo avanzó desde que se bajó (otra corrida, otra máquina), el Hub rechaza el commit

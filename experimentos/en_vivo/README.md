@@ -65,8 +65,8 @@ Cada corrida empieza en una máquina vacía (Ubuntu, 4 vCPU, 16 GB) y tarda unos
 4. Corre `diario.sh`, igual que en la Lenovo: si el anexo de ayer todavía no sale, termina con 75 en segundos; si ya
    se emitió todo, no pide nada al COES ni carga el modelo.
 5. `estado_vivo.py subir` guarda en el dataset privado lo que cambió (también si la corrida falló: lo bajado del COES y
-   la línea de `corridas.jsonl` no se pierden) y **después** `despliegue/actualizar_hf.py` copia los tres archivos del
-   registro al dataset público `rosewt/curva-datos`, que la app relee cada 15 minutos.
+   la línea de `corridas.jsonl` no se pierden). **Solo si eso salió bien**, `despliegue/actualizar_hf.py` copia los
+   tres archivos del registro al dataset público `rosewt/curva-datos`, que la app relee cada 15 minutos.
 
 El token es el secreto del repo `HF_TOKEN` (de grano fino, de la cuenta personal, con escritura solo en esos dos
 datasets). Las corridas programadas solo trabajan con la variable del repo `EN_VIVO_ACTIVO=true`; una a mano
@@ -79,7 +79,7 @@ cosa que pasa en las horas de carga, solo puede mover filas de `ex_ante_estricto
 nunca al revés. Si el estado no se pudo guardar, esas filas no existen para nadie: la próxima corrida las emite de
 nuevo con su propio sello y su propio `tipo`. Como el registro público se escribe recién después del estado, la web
 nunca muestra una fila que luego cambie. `subir` parte del commit que se bajó: si el dataset privado avanzó entretanto,
-falla en vez de pisarlo, y el `concurrency` del workflow impide que dos corridas se crucen. `version_codigo` es el
+falla en vez de pisarlo y no se publica nada. El `concurrency` del workflow impide que dos corridas se crucen. `version_codigo` es el
 commit de `main` que corrió.
 
 **Verificado (21 de diciembre de 2026).**

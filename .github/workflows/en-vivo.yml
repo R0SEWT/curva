@@ -18,7 +18,6 @@ on:
 
 permissions:
   contents: read
-  actions: write # solo para volver a habilitar este workflow (ver el último paso)
 
 # Nunca dos a la vez: hacen el papel del candado de la corrida. La que llega mientras otra corre, espera.
 concurrency:
@@ -27,18 +26,20 @@ concurrency:
 
 jobs:
   diario:
-    # La programada solo corre con la variable del repo EN_VIVO_ACTIVO=true: así la corrida pasa de la Lenovo a
-    # GitHub en un momento elegido, nunca con las dos escribiendo el registro.
-    if: github.event_name == 'workflow_dispatch' || vars.EN_VIVO_ACTIVO == 'true'
+    # Solo desde main (el token no sale a otras ramas). La programada solo corre con la variable del repo
+    # EN_VIVO_ACTIVO=true: así la corrida pasa de la Lenovo a GitHub en un momento elegido, nunca con las dos
+    # escribiendo el registro.
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || vars.EN_VIVO_ACTIVO == 'true')
     runs-on: ubuntu-latest
     timeout-minutes: 40
     env:
       TZ: America/Lima # las horas del log y de los mensajes, como en la Lenovo
       HF_USUARIO: rosewt
-      HF_TOKEN: ${{ secrets.HF_TOKEN }}
       SUBIR: ${{ vars.EN_VIVO_ACTIVO == 'true' && (github.event_name == 'schedule' || inputs.subir) }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: Instalar uv y Python 3.13
         uses: astral-sh/setup-uv@v5
@@ -63,8 +64,11 @@ jobs:
           key: chronos2ftcal-09dd7b23317a82bb
 
       - name: Bajar el estado
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
         run: '"$TPF_VIVO_PYTHON" despliegue/estado_vivo.py bajar "$HF_USUARIO"'
 
+      # Sin el token: la corrida solo habla con el COES y con Open-Meteo
       - name: Corrida diaria
         id: diario
         run: |
@@ -82,13 +86,19 @@ jobs:
 
       # También si la corrida falló: lo que ya se bajó del COES y la línea de corridas.jsonl no se pierden
       - name: Guardar el estado
+        id: guardar
         if: always() && steps.diario.outputs.codigo != '' && env.SUBIR == 'true'
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
         run: '"$TPF_VIVO_PYTHON" despliegue/estado_vivo.py subir "$HF_USUARIO"'
 
-      # Solo después de guardar el estado: la web nunca muestra filas que la próxima corrida no conozca. El estado de
-      # lo subido es de esta máquina, así que siempre compara con el Hub: sin cambios, no hay commit.
+      # Solo si el estado quedó guardado: la web nunca muestra filas que la próxima corrida no conozca. Las huellas de
+      # lo subido son de esta máquina, así que manda los tres archivos; el Hub descarta los que no cambiaron y, si
+      # ninguno cambió, no crea commit.
       - name: Publicar el registro en el dataset de la app
-        if: always() && steps.diario.outputs.codigo != '' && env.SUBIR == 'true'
+        if: always() && steps.guardar.outcome == 'success'
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
         run: '"$TPF_VIVO_PYTHON" despliegue/actualizar_hf.py "$HF_USUARIO" --estado "$RUNNER_TEMP/subido.json"'
 
       - name: Prueba (no se escribió nada)
@@ -105,10 +115,17 @@ jobs:
           echo "::error::diario.sh terminó con código $codigo (3: un anexo no pasa las validaciones; 1: error)"
           exit 1
 
-      # GitHub apaga los workflows programados de un repo público tras 60 días sin actividad; esto lo vuelve a
-      # habilitar en cada corrida. Si igual se apagara, se prende en Actions → «En vivo» → «Enable workflow».
+  # GitHub apaga los workflows programados de un repo público tras 60 días sin actividad; esto lo vuelve a habilitar
+  # después de cada corrida programada. Va aparte para que solo este job, que no corre código del repo, tenga el
+  # permiso de tocar Actions. Si igual se apagara, se prende en Actions → «En vivo» → «Enable workflow».
+  mantener:
+    needs: diario
+    if: always() && github.event_name == 'schedule' && vars.EN_VIVO_ACTIVO == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
       - name: Mantener habilitado
-        if: always() && github.event_name == 'schedule'
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/en-vivo.yml/enable"
