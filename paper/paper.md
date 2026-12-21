@@ -1206,7 +1206,7 @@ Las tablas de 2025 son de la corrida del notebook 02 del SEIN del 4 de noviembre
     2022-2026); el CSV de origen es `reportes/ceuta/resultados_validacion.csv` en el Drive.
 [^fr26]: `data/reportes/sein/prueba_2026/frente_referencias.csv` (notebook 03, celda 9).
 [^abl26]: `data/reportes/sein/prueba_2026/ablacion.csv` (notebook 03, celda 11).
-[^spec-negocio]: `docs/superpowers/specs/2026-10-23-demanda-sein-areas-design.md` (rama del PR #11), §1 y §2.
+[^spec-negocio]: `docs/specs/proyecto-sein.md` (rescatada del PR #11), §1 y §2.
 [^nb01-sein]: `notebooks/01_sein_datos_preparacion.ipynb`: auditoría (celda 6), participación por área (celda 8),
     deriva del pico (celda 10), fallas (celda 18), referencias por año (celda 22), partición (celda 24) y la
     celda de hallazgos (celda 26).

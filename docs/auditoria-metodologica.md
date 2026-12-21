@@ -5,7 +5,7 @@ quedó en la rama `develop` (commit `447bbc1`), con foco en el caso central del 
 de `src/`, los notebooks ejecutados (`01_sein_datos_preparacion`, `02_sein_modelado_evaluacion`,
 `03_sein_prueba_2026`, `01_datos_preparacion`, `02_modelado_evaluacion` y [`entregables/Entregable6_MDS_Grupo03`](https://github.com/R0SEWT/curva/blob/curso-tb1-entrega/entregables/Entregable6_MDS_Grupo03.ipynb)),
 las tablas de resultados de 2025 (`reportes/sein/modelado/*.csv`, corrida del 4-nov en la L4) y de 2026
-(`reportes/sein/prueba_2026/*.csv`), la spec (`docs/superpowers/specs/2026-10-23-demanda-sein-areas-design.md`,
+(`reportes/sein/prueba_2026/*.csv`), la spec (`docs/specs/proyecto-sein.md`,
 PR #11), `docs/` y el historial de git. **No se reejecutó nada y no se cambió ningún notebook, código ni
 resultado.** Las celdas se citan por su índice dentro del `.ipynb` (de 0 en adelante, contando las de texto).
 
