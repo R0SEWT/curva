@@ -57,13 +57,9 @@ jobs:
             --index-url https://download.pytorch.org/whl/cpu "torch==2.14.0"
           uv pip install --python "$RUNNER_TEMP/venv/bin/python" -r experimentos/en_vivo/requisitos.txt
 
-      - name: Pesos de Chronos-2 ajustado (caché)
-        uses: actions/cache@v4
-        with:
-          path: ~/.cache/tpf-vivo/pesos
-          key: chronos2ftcal-09dd7b23317a82bb
-
-      - name: Bajar el estado
+      # Estado y pesos, del dataset privado (~600 MB en unos 10 s). Los pesos no van a la caché de Actions: la pueden
+      # leer los workflows de cualquier PR, y así cada corrida usa los que estén en el Hub.
+      - name: Bajar el estado y los pesos
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
         run: '"$TPF_VIVO_PYTHON" despliegue/estado_vivo.py bajar "$HF_USUARIO"'

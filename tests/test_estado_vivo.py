@@ -53,7 +53,7 @@ def test_los_pesos_quedan_donde_los_busca_la_corrida():
 @pytest.fixture
 def hub(monkeypatch):
     """Un Hub falso: guarda los commits y rechaza los que no parten del último."""
-    estado = {"sha": COMMIT_A, "commits": [], "privado": True}
+    estado = {"sha": COMMIT_A, "commits": [], "padres": [], "privado": True}
 
     class HfApi:
         token = "hf_personal"
@@ -75,6 +75,7 @@ def hub(monkeypatch):
             if parent_commit is not None and parent_commit != estado["sha"]:
                 raise RuntimeError("A commit has happened since. Please refresh and try again.")
             estado["commits"].append(sorted(o["path_in_repo"] for o in operaciones))
+            estado["padres"].append(parent_commit)
             estado["sha"] = COMMIT_B if estado["sha"] == COMMIT_A else COMMIT_A
             return types.SimpleNamespace(oid=estado["sha"])
 
@@ -100,6 +101,7 @@ def test_subir_solo_manda_lo_que_cambio_y_parte_del_commit_bajado(tmp_path, hub,
     assert estado_vivo.main(argumentos) == 0
     assert hub["commits"] == [["coes/bronze/ieod_diario/2026-12-20/AnexoA_2012.xlsx",
                                "reportes/sein/en_vivo/corridas.jsonl", "reportes/sein/en_vivo/pronosticos.parquet"]]
+    assert hub["padres"] == [COMMIT_A]  # parte del commit bajado: si el repo avanzó, el Hub lo rechaza
     assert estado_vivo.leer_huellas(datos)["commit"] == COMMIT_B
     assert estado_vivo.main(argumentos) == 0 and len(hub["commits"]) == 1  # ya al día
     # Si alguien escribió en el repo después de bajar, no se pisa, y tampoco se da por bueno sin cambios propios

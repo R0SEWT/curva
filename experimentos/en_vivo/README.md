@@ -51,8 +51,9 @@ Cada corrida empieza en una máquina vacía (Ubuntu, 4 vCPU, 16 GB) y tarda unos
 
 1. Instala Python 3.13, torch 2.14.0 para CPU y [`requisitos.txt`](requisitos.txt): las versiones exactas del venv de
    la Lenovo (con la caché de uv, segundos).
-2. Trae los pesos de Chronos-2 ajustado (478 MB) de la caché de Actions; la primera vez, del dataset privado.
-3. `despliegue/estado_vivo.py bajar rosewt` baja el estado del dataset **privado** `rosewt/curva-vivo` (~120 MB):
+2. `despliegue/estado_vivo.py bajar rosewt` baja del dataset **privado** `rosewt/curva-vivo` los pesos de Chronos-2
+   ajustado (478 MB) y el estado (~120 MB), en unos 10 s. Los pesos no se guardan en la caché de Actions: la pueden
+   leer los workflows de cualquier PR. El estado es esto:
 
    | Qué | Para qué |
    |---|---|
@@ -62,9 +63,9 @@ Cada corrida empieza en una máquina vacía (Ubuntu, 4 vCPU, 16 GB) y tarda unos
    | `reportes/sein/fundacionales/chronos2ftcal_c2048.parquet` | Los errores del base desde 2025, para `+calor` |
    | `exogenas/bronze/open_meteo_previous_runs/`, `exogenas/silver/temperatura_areas.parquet` | La temperatura pronosticada y su ajuste a ERA5 |
 
-4. Corre `diario.sh`, igual que en la Lenovo: si el anexo de ayer todavía no sale, termina con 75 en segundos; si ya
+3. Corre `diario.sh`, igual que en la Lenovo: si el anexo de ayer todavía no sale, termina con 75 en segundos; si ya
    se emitió todo, no pide nada al COES ni carga el modelo.
-5. `estado_vivo.py subir` guarda en el dataset privado lo que cambió (también si la corrida falló: lo bajado del COES y
+4. `estado_vivo.py subir` guarda en el dataset privado lo que cambió (también si la corrida falló: lo bajado del COES y
    la línea de `corridas.jsonl` no se pierden). **Solo si eso salió bien**, `despliegue/actualizar_hf.py` copia los
    tres archivos del registro al dataset público `rosewt/curva-datos`, que la app relee cada 15 minutos.
 
@@ -89,8 +90,8 @@ commit de `main` que corrió.
   la corrida de las 02:18 de la Lenovo (el anexo del 19, la demanda en vivo de ese día y sus 864 filas) y se volvió a
   correr. Salieron las mismas 864 filas (base, `+rango` y `+calor`), con los mismos `tipo` y `datos_sha256`, y una
   diferencia máxima de 0.001 MW en `pred`, `q10` y `q90` (redondeo de punto flotante entre procesadores). Chronos-2
-  tardó 39 s con las 150 series y la corrida entera 63 s, lo mismo que en la Lenovo. El job completo duró 1 min 50 s,
-  con los pesos bajados del Hub; desde ahí vienen de la caché de Actions.
+  tardó 39 s con las 150 series y la corrida entera 63 s, lo mismo que en la Lenovo. El job completo duró 1 min 50 s;
+  bajar el estado y los pesos del Hub, 11 s.
 
 **Riesgos que quedan.** GitHub puede atrasar varios minutos una corrida programada o, en raros casos de carga, saltarla:
 hay 18 intentos al día. Apaga los workflows programados de un repo público tras 60 días sin actividad; el último paso
