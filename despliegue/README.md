@@ -619,7 +619,7 @@ cómo se mantienen honestas las etiquetas) está en
 ```text
 cada 30 min (09:07-17:37 Lima)                         dataset PRIVADO rosewt/curva-vivo
   ├─ estado_vivo.py bajar  ◀──── estado (~120 MB) ──── │ demanda en vivo, anexos del COES, registro, corridas,
-  │                        ◀──── pesos (478 MB, en la caché de Actions después de la primera vez)
+  │                        ◀──── pesos (478 MB; nunca en la caché de Actions, que leen los PR)
   ├─ diario.sh  (COES → Chronos-2 en CPU → evaluación)
   ├─ estado_vivo.py subir  ─────── lo que cambió ────▶ │ temperatura pronosticada, pesos de Chronos-2 ajustado
   └─ actualizar_hf.py      ─── solo el registro ─────▶ dataset PÚBLICO rosewt/curva-datos ──▶ la app (cada 15 min)
