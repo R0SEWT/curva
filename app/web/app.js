@@ -47,7 +47,7 @@ const REGIMEN = {
 const CORTE = {
   entrenamiento_hasta: 'Entrenamiento hasta', validacion_hasta: 'Validación hasta', prueba_hasta: 'Prueba hasta',
   demanda: 'Demanda (COES)', clima: 'Clima (ERA5)', icen: 'ICEN (IGP y ENFEN)', nino12: 'Niño 1+2 (NOAA)',
-  fallas: 'Fallas (COES)', saidi: 'SAIDI (Osinergmin)',
+  fallas: 'Fallas (COES)', saidi: 'SAIDI (Osinergmin)', disponible_desde: 'Historial desde',
 };
 
 // ---- Estado ------------------------------------------------------------------
