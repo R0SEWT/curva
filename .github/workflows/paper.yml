@@ -16,7 +16,7 @@ jobs:
       run:
         working-directory: paper/quarto
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Quarto y TinyTeX
         uses: quarto-dev/quarto-actions/setup@v2
@@ -31,7 +31,7 @@ jobs:
 
       - name: Subir el PDF (y el LaTeX, para revisar)
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: short-paper-ieee
           path: |
